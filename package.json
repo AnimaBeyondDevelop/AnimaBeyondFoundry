@@ -14,8 +14,10 @@
     "test": "vitest",
     "test:run": "vitest run",
     "hook:pre-commit": "lint-staged",
+    "typecheck": "tsc --noEmit --pretty",
     "cypress:open": "cd integration && cypress open",
     "compendia:pack": "node scripts/compendia/packCompendia.mjs",
+    "compendia:pack:macros": "node scripts/compendia/packMacrosOnly.mjs",
     "compendia:unpack": "node scripts/compendia/unpackCompendia.mjs"
   },
   "engines": {
@@ -63,12 +65,6 @@
   "dependencies": {
     "jquery": "^3.6.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
-  },
-  "lint-staged": {
-    "src/**/*.ts": "eslint --fix --cache",
-    "src/**/*.{ts,tsx}": [
-      "bash -c \"tsc --noEmit --pretty\""
-    ]
   },
   "sasslintConfig": "./.sass-lint.yml"
 }
