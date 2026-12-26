@@ -13,15 +13,19 @@ Punto de entrada: `src/animabf.mjs`. Código en `src/module/` y `src/utils/`; pl
 
 ## Documentación -- PASO OBLIGATORIO
 
-**Antes de hacer nada en una sesión, lee `ai-docs/README.md`.** Es corto, explica qué
-documentación existe y te enruta (vía `ai-docs/index.md`) a uno o dos docs por sistema
+**Antes de hacer nada en una sesión, lee `system-docs/README.md`.** Es corto, explica qué
+documentación existe y te enruta (vía `system-docs/index.md`) a uno o dos docs por sistema
 relevantes para tu tarea. No explores el código a ciegas cuando un doc ya lo mapea. Si tu
-trabajo cambia algo que un doc describe, actualízalo según `ai-docs/update-docs.md`.
+trabajo cambia algo que un doc describe, actualízalo según `system-docs/update-docs.md`. Antes de
+dar una tarea por terminada, comprueba si lo que cambiaste aparece descrito en `system-docs/`,
+`qa/` o `TODO.md` y actualízalo en la misma sesión.
 
 **Pendientes:** las tareas por hacer, bugs conocidos y deuda técnica se apuntan en
-[`TODO.md`](TODO.md) (archivo único para la IA; cada pendiente lleva `GitHub: #N` o
-`GitHub: -` para relacionarlo con una issue del Project de los devs). Nunca van dentro de
-`ai-docs/`.
+[`TODO.md`](TODO.md) (archivo único para la IA; su formato, incluido el campo `GitHub:` que lo
+relaciona con una issue del Project de los devs, está en la sección "Cómo usar este archivo").
+Nunca van dentro de `system-docs/`. Puedes consultar esas issues con `gh` en solo lectura; escribir
+en GitHub requiere que el usuario lo pida (reglas en la sección "Vínculo con GitHub" de
+`TODO.md`).
 
 **Verificación:** los procedimientos para comprobar una feature (QA manual en Foundry y
 comprobaciones automáticas) viven en [`qa/`](qa/README.md), una subcarpeta por feature.
@@ -112,7 +116,7 @@ Los cálculos derivados se ordenan por dependencias en `effectFlow`
 | `npm run release` / `release:dry` | Flujo local de publicación (`scripts/release/release.cjs`) |
 
 Requiere `foundryconfig.json` (copiado de `foundryconfig.example.json`) con `destPath` hacia la
-carpeta `Data/systems` de Foundry. Detalles: `ai-docs/Herramientas/build-and-deploy.md`.
+carpeta `Data/systems` de Foundry. Detalles: `system-docs/Herramientas/build-and-deploy.md`.
 
 ## Control de versiones -- git
 

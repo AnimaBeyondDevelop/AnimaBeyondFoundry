@@ -1,0 +1,31 @@
+{
+  "name": "Migrar valores por defecto de efectos",
+  "type": "script",
+  "command": "(async () => {\n  if (!game.user?.isGM) {\n    return ui.notifications.error(\n      game.i18n.localize('dialogs.migrations.gmOnly') ||\n        'Solo el GM puede ejecutar esta macro.'\n    );\n  }\n\n  const api = game.animabf?.debug?.externalEffects;\n  if (!api?.migrateDefaults) {\n    return ui.notifications.error(\n      '[ABF] Herramienta no disponible. ¿System actualizado y world recargado?'\n    );\n  }\n\n  await api.migrateDefaults();\n})();",
+  "img": "icons/svg/upgrade.svg",
+  "author": "animabf",
+  "scope": "global",
+  "folder": null,
+  "flags": {
+    "animabf": {
+      "systemMacro": "migrateEffectDefaults"
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.345",
+    "systemId": "animabf",
+    "systemVersion": "2.2.3",
+    "createdTime": 1774200000000,
+    "modifiedTime": 1774200000000,
+    "lastModifiedBy": "animabf"
+  },
+  "_id": "mEffDefMig01AbfX",
+  "sort": 110000,
+  "ownership": {
+    "default": 3
+  },
+  "_key": "!macros!mEffDefMig01AbfX"
+}

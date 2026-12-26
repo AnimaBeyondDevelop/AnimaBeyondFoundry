@@ -5,12 +5,16 @@ import { openModDialog } from '../../../utils/dialogs/openSimpleInputDialog.js';
 import { SpellAttackConfigurationDialog } from '../../../dialogs/SpellAttackConfigurationDialog.js';
 import { getSnapshotTargets } from '../getSnapshotTargets.js';
 import { combineMassAttackDamage } from '../applyMassAttackDamage.js';
+import { getChatMassAttackBonus } from '../enrichMassAttackCombatUi.js';
 import {
   castMysticDefenseShield,
   getMysticShieldName,
   localizeMysticSpellGrade
 } from '../../../mystic/utils/mysticDefenseShield.js';
 import { SpellGrades } from '../../../types/mystic/SpellItemConfig.js';
+import { maybePromptAutomaticExternalEffect } from '../../../effects/maybePromptAutomaticExternalEffect.js';
+import { postExternalEffectMessage } from '../../../effects/postExternalEffectMessage.js';
+import { buildOnHitEffects } from '../../../effects/buildAttackEffectPayload.js';
 
 async function openShieldConfigDialog({ spell, grade }) {
   const content = await (
@@ -117,6 +121,22 @@ export async function castSpellAtGrade(actor, { spellId, grade, token, useDialog
 
     await castMysticDefenseShield({ actor, spell, grade, formulaBonus });
 
+    await postExternalEffectMessage({
+      actor,
+      definition: spell.system.grades?.[grade]?.appliedEffect,
+      effectName: spell.name,
+      sourceUuid: spell.uuid
+    });
+
+    // A defense has no hit roll, so its effect is applied on cast whatever its mode.
+    await maybePromptAutomaticExternalEffect({
+      definition: spell.system.grades?.[grade]?.appliedEffect,
+      attackerActor: actor,
+      effectName: spell.name,
+      sourceUuid: spell.uuid,
+      ignoreMode: true
+    });
+
     return;
   }
 
@@ -137,13 +157,15 @@ export async function castSpellAtGrade(actor, { spellId, grade, token, useDialog
 
   // Quick attack
   const mod = Number(await openModDialog()) || 0;
+  const targets = getSnapshotTargets();
+  const massBonus = getChatMassAttackBonus(actor, targets);
 
   const offensiveProjection = actor.system.mystic.magicProjection.imbalance.offensive;
   const hasMastery = offensiveProjection.base.value >= 200;
   const die = hasMastery ? '1d100xamastery' : '1d100xa';
 
   const roll = new ABFFoundryRoll(
-    `${die} + ${offensiveProjection.final.value} + ${mod}`,
+    `${die} + ${offensiveProjection.final.value} + ${mod} + ${massBonus}`,
     actor.system
   );
   await roll.evaluate({ async: true });
@@ -152,6 +174,9 @@ export async function castSpellAtGrade(actor, { spellId, grade, token, useDialog
     speaker: ChatMessage.getSpeaker({ actor }),
     flavor: `${spell.name} (${localizeMysticSpellGrade(grade)})`
   });
+
+  const appliedEffect = spell.system.grades?.[grade]?.appliedEffect;
+  const effectMeta = { effectName: spell.name, sourceUuid: spell.uuid };
 
   const baseDamage = combineMassAttackDamage(
     actor,
@@ -180,9 +205,18 @@ export async function castSpellAtGrade(actor, { spellId, grade, token, useDialog
     .critDamageBonus(0)
     .attackerId(actor.id)
     .weaponId(spell.id)
-    .targets(getSnapshotTargets())
+    .onHitEffects(buildOnHitEffects(appliedEffect, effectMeta))
+    .targets(targets)
     .build()
     .toChatMessage({ actor, weapon: spell });
+
+  await postExternalEffectMessage({ actor, definition: appliedEffect, ...effectMeta });
+
+  await maybePromptAutomaticExternalEffect({
+    definition: appliedEffect,
+    attackerActor: actor,
+    ...effectMeta
+  });
 }
 
 export async function castSpellGrade(sheet, event) {

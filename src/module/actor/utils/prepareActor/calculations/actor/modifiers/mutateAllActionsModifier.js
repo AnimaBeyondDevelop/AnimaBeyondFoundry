@@ -51,6 +51,7 @@ export const mutateAllActionsModifier = data => {
   const pain = ensurePenalty(penalties, 'pain');
   const physicalDeficiency = ensurePenalty(penalties, 'physicalDeficiency');
   const supernatural = ensurePenalty(penalties, 'supernatural');
+  const others = ensurePenalty(penalties, 'others');
 
   if (
     penalties.withstandPainMitigation === undefined ||
@@ -79,6 +80,7 @@ export const mutateAllActionsModifier = data => {
   pain.final.value = computePenaltyFinal(pain);
   physicalDeficiency.final.value = computePenaltyFinal(physicalDeficiency);
   supernatural.final.value = computePenaltyFinal(supernatural);
+  others.final.value = computePenaltyFinal(others);
 
   const mitigation = Number(penalties.withstandPainMitigation.value) || 0;
   const mitigatedFatiguePain = applyWithstandPainMitigation(
@@ -92,7 +94,8 @@ export const mutateAllActionsModifier = data => {
   modifiers.allActions.base.value =
     mitigatedFatiguePain +
     physicalDeficiency.final.value +
-    supernatural.final.value;
+    supernatural.final.value +
+    others.final.value;
 
   modifiers.allActions.final.value =
     modifiers.allActions.base.value + bonus.final.value;
@@ -113,6 +116,9 @@ mutateAllActionsModifier.abfFlow = {
     'system.general.modifiers.allActionsPenalties.supernatural.base.value',
     'system.general.modifiers.allActionsPenalties.supernatural.special.value',
     'system.general.modifiers.allActionsPenalties.supernatural.multiplier.value',
+    'system.general.modifiers.allActionsPenalties.others.base.value',
+    'system.general.modifiers.allActionsPenalties.others.special.value',
+    'system.general.modifiers.allActionsPenalties.others.multiplier.value',
     'system.general.modifiers.allActionsPenalties.withstandPainMitigation.value',
     'system.general.modifiers.allActions.bonus.base.value',
     'system.general.modifiers.allActions.bonus.special.value'
@@ -124,6 +130,7 @@ mutateAllActionsModifier.abfFlow = {
     'system.general.modifiers.allActionsPenalties.physicalDeficiency.base.value',
     'system.general.modifiers.allActionsPenalties.physicalDeficiency.final.value',
     'system.general.modifiers.allActionsPenalties.supernatural.final.value',
+    'system.general.modifiers.allActionsPenalties.others.final.value',
     'system.general.modifiers.allActions.bonus.final.value',
     'system.general.modifiers.allActions.base.value',
     'system.general.modifiers.allActions.final.value'

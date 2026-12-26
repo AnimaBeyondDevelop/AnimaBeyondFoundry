@@ -83,8 +83,14 @@ export function getActiveEffectsBreakdownForPaths(actor, paths) {
       if (!change?.key || !pathSet.has(change.key)) continue;
 
       const mode = normalizeChangeMode(change);
-      const numeric = Number(change.value);
-      const value = Number.isNaN(numeric) ? change.value : numeric;
+      let raw = change.value;
+      // Formula values (e.g. fail-scaled modifiers reading a `fallo_*` custom attribute)
+      // are resolved the same way the effect flow resolves them.
+      if (Number.isNaN(Number(raw)) && typeof actor?._applyDynamicEffectValue === 'function') {
+        raw = actor._applyDynamicEffectValue(raw);
+      }
+      const numeric = Number(raw);
+      const value = Number.isNaN(numeric) ? raw : numeric;
       const isLinear = mode === 'add' && typeof value === 'number';
 
       items.push({

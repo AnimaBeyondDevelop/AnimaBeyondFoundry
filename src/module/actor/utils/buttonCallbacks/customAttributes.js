@@ -1,4 +1,8 @@
 import { openSimpleInputDialog } from '../../../utils/dialogs/openSimpleInputDialog.js';
+import {
+  canUserModifyCustomAttribute,
+  isCustomAttributeLocked
+} from '../customAttributeLock.js';
 
 const TYPE_MARKER = '{"type":"CustomAttribute"}';
 
@@ -27,7 +31,8 @@ function toTypedNode(raw, fallbackKey) {
       src.boolData ?? system.boolData?.value ?? false
         ? true
         : false,
-    numberData: Number.isFinite(numberData) ? numberData : 0
+    numberData: Number.isFinite(numberData) ? numberData : 0,
+    locked: isCustomAttributeLocked(src)
   };
 }
 
@@ -91,7 +96,8 @@ export async function addCustomAttribute(sheet) {
     dataType: 'number',
     stringData: '',
     boolData: false,
-    numberData: 0
+    numberData: 0,
+    locked: false
   };
 
   await sheet.actor.update({ 'system.effects.customAttributes': existing });
@@ -119,6 +125,11 @@ export async function deleteCustomAttribute(sheet, eventOrTarget) {
     String(el?.dataset?.customAttributeKey ?? '').trim() ||
     customAttributeKeyFromPath(el?.dataset?.path);
   if (!key) return;
+
+  if (!canUserModifyCustomAttribute(actor.system?.effects?.customAttributes?.[key], game.user)) {
+    ui.notifications?.warn(game.i18n.localize('anima.ui.effects.customAttributes.locked.warn'));
+    return;
+  }
 
   await sheet?._flushPendingSheetUpdatesImmediately?.();
 

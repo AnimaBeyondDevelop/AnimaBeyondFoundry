@@ -16,6 +16,13 @@ export default defineConfig({
       '@assets': path.resolve(__dirname, './src/assets')
     }
   },
+  // Vitest (`npm run test:run`): legacy tests use jest-style globals and read
+  // `game.system.id` at import time, which `jest.setup.js` stubs.
+  test: {
+    globals: true,
+    setupFiles: ['./jest.setup.js'],
+    exclude: ['integration/**', 'node_modules/**', 'dist/**']
+  },
   build: {
     target: 'es2022',
     outDir: 'dist',

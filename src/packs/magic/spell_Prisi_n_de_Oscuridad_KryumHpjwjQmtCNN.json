@@ -52,12 +52,66 @@
         "description": {
           "value": "RM 140 / La prisión posee 10000 puntos de resistencia."
         },
-        "resistanceEffect": {
-          "value": 140,
-          "type": "magic"
-        },
         "shieldPoints": {
           "value": 10000
+        },
+        "appliedEffect": {
+          "effect": {
+            "icon": "icons/svg/aura.svg",
+            "disabled": false,
+            "changes": [],
+            "duration": {},
+            "transfer": false,
+            "flags": {}
+          },
+          "effectSourceUuid": null,
+          "effects": [
+            {
+              "failBy": 0,
+              "effect": {
+                "icon": "icons/svg/aura.svg",
+                "disabled": false,
+                "changes": [],
+                "duration": {},
+                "transfer": false,
+                "flags": {}
+              },
+              "effectSourceUuid": null
+            }
+          ],
+          "application": "onHit",
+          "resist": {
+            "mode": "resistance",
+            "defenderCharacteristics": [],
+            "attackerCharacteristics": [],
+            "difficultySource": "fixed",
+            "difficultyValue": 140,
+            "types": [
+              "magic"
+            ],
+            "selection": "highest",
+            "allowComposure": false
+          },
+          "duration": {
+            "mode": "fixed",
+            "rounds": 0,
+            "amount": 1,
+            "per": 10
+          },
+          "scaledModifiers": [],
+          "resourceEffects": [],
+          "liberation": {
+            "mode": "none",
+            "interval": 1,
+            "condition": "",
+            "resist": {
+              "mode": "resistance",
+              "characteristic": "",
+              "resistanceType": "physical",
+              "difficultyValue": 0,
+              "allowComposure": false
+            }
+          }
         }
       },
       "intermediate": {
@@ -76,12 +130,66 @@
         "description": {
           "value": "RM 180 / La prisión posee 250000 puntos de resistencia."
         },
-        "resistanceEffect": {
-          "value": 180,
-          "type": "magic"
-        },
         "shieldPoints": {
           "value": 250000
+        },
+        "appliedEffect": {
+          "effect": {
+            "icon": "icons/svg/aura.svg",
+            "disabled": false,
+            "changes": [],
+            "duration": {},
+            "transfer": false,
+            "flags": {}
+          },
+          "effectSourceUuid": null,
+          "effects": [
+            {
+              "failBy": 0,
+              "effect": {
+                "icon": "icons/svg/aura.svg",
+                "disabled": false,
+                "changes": [],
+                "duration": {},
+                "transfer": false,
+                "flags": {}
+              },
+              "effectSourceUuid": null
+            }
+          ],
+          "application": "onHit",
+          "resist": {
+            "mode": "resistance",
+            "defenderCharacteristics": [],
+            "attackerCharacteristics": [],
+            "difficultySource": "fixed",
+            "difficultyValue": 180,
+            "types": [
+              "magic"
+            ],
+            "selection": "highest",
+            "allowComposure": false
+          },
+          "duration": {
+            "mode": "fixed",
+            "rounds": 0,
+            "amount": 1,
+            "per": 10
+          },
+          "scaledModifiers": [],
+          "resourceEffects": [],
+          "liberation": {
+            "mode": "none",
+            "interval": 1,
+            "condition": "",
+            "resist": {
+              "mode": "resistance",
+              "characteristic": "",
+              "resistanceType": "physical",
+              "difficultyValue": 0,
+              "allowComposure": false
+            }
+          }
         }
       },
       "advanced": {
@@ -100,12 +208,66 @@
         "description": {
           "value": "RM 220 / La prisión posee 500000 puntos de resistencia."
         },
-        "resistanceEffect": {
-          "value": 220,
-          "type": "magic"
-        },
         "shieldPoints": {
           "value": 500000
+        },
+        "appliedEffect": {
+          "effect": {
+            "icon": "icons/svg/aura.svg",
+            "disabled": false,
+            "changes": [],
+            "duration": {},
+            "transfer": false,
+            "flags": {}
+          },
+          "effectSourceUuid": null,
+          "effects": [
+            {
+              "failBy": 0,
+              "effect": {
+                "icon": "icons/svg/aura.svg",
+                "disabled": false,
+                "changes": [],
+                "duration": {},
+                "transfer": false,
+                "flags": {}
+              },
+              "effectSourceUuid": null
+            }
+          ],
+          "application": "onHit",
+          "resist": {
+            "mode": "resistance",
+            "defenderCharacteristics": [],
+            "attackerCharacteristics": [],
+            "difficultySource": "fixed",
+            "difficultyValue": 220,
+            "types": [
+              "magic"
+            ],
+            "selection": "highest",
+            "allowComposure": false
+          },
+          "duration": {
+            "mode": "fixed",
+            "rounds": 0,
+            "amount": 1,
+            "per": 10
+          },
+          "scaledModifiers": [],
+          "resourceEffects": [],
+          "liberation": {
+            "mode": "none",
+            "interval": 1,
+            "condition": "",
+            "resist": {
+              "mode": "resistance",
+              "characteristic": "",
+              "resistanceType": "physical",
+              "difficultyValue": 0,
+              "allowComposure": false
+            }
+          }
         }
       },
       "arcane": {
@@ -124,12 +286,66 @@
         "description": {
           "value": "RM 240 / No puede ser rota desde el interior, pero tiene 500000 puntos de resistencia si es atacada desde fuera."
         },
-        "resistanceEffect": {
-          "value": 240,
-          "type": "magic"
-        },
         "shieldPoints": {
           "value": 500000
+        },
+        "appliedEffect": {
+          "effect": {
+            "icon": "icons/svg/aura.svg",
+            "disabled": false,
+            "changes": [],
+            "duration": {},
+            "transfer": false,
+            "flags": {}
+          },
+          "effectSourceUuid": null,
+          "effects": [
+            {
+              "failBy": 0,
+              "effect": {
+                "icon": "icons/svg/aura.svg",
+                "disabled": false,
+                "changes": [],
+                "duration": {},
+                "transfer": false,
+                "flags": {}
+              },
+              "effectSourceUuid": null
+            }
+          ],
+          "application": "onHit",
+          "resist": {
+            "mode": "resistance",
+            "defenderCharacteristics": [],
+            "attackerCharacteristics": [],
+            "difficultySource": "fixed",
+            "difficultyValue": 240,
+            "types": [
+              "magic"
+            ],
+            "selection": "highest",
+            "allowComposure": false
+          },
+          "duration": {
+            "mode": "fixed",
+            "rounds": 0,
+            "amount": 1,
+            "per": 10
+          },
+          "scaledModifiers": [],
+          "resourceEffects": [],
+          "liberation": {
+            "mode": "none",
+            "interval": 1,
+            "condition": "",
+            "resist": {
+              "mode": "resistance",
+              "characteristic": "",
+              "resistanceType": "physical",
+              "difficultyValue": 0,
+              "allowComposure": false
+            }
+          }
         }
       }
     }

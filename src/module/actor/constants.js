@@ -13,7 +13,7 @@ export const INITIAL_ACTOR_DATA = {
         value: false
       },
       effects: {
-        value: false
+        value: true
       }
     }
   },
@@ -94,6 +94,12 @@ export const INITIAL_ACTOR_DATA = {
           final: { value: 0 }
         },
         supernatural: {
+          base: { value: 0 },
+          special: { value: 0 },
+          multiplier: { value: 1 },
+          final: { value: 0 }
+        },
+        others: {
           base: { value: 0 },
           special: { value: 0 },
           multiplier: { value: 1 },

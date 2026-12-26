@@ -53,9 +53,63 @@
         "description": {
           "value": "5 metros de abertura / 1000 kilómetros de distancia / 500 presencias al día."
         },
-        "resistanceEffect": {
-          "value": 500,
-          "type": "disease"
+        "appliedEffect": {
+          "effect": {
+            "icon": "icons/svg/aura.svg",
+            "disabled": false,
+            "changes": [],
+            "duration": {},
+            "transfer": false,
+            "flags": {}
+          },
+          "effectSourceUuid": null,
+          "effects": [
+            {
+              "failBy": 0,
+              "effect": {
+                "icon": "icons/svg/aura.svg",
+                "disabled": false,
+                "changes": [],
+                "duration": {},
+                "transfer": false,
+                "flags": {}
+              },
+              "effectSourceUuid": null
+            }
+          ],
+          "application": "onHit",
+          "resist": {
+            "mode": "resistance",
+            "defenderCharacteristics": [],
+            "attackerCharacteristics": [],
+            "difficultySource": "fixed",
+            "difficultyValue": 500,
+            "types": [
+              "disease"
+            ],
+            "selection": "highest",
+            "allowComposure": false
+          },
+          "duration": {
+            "mode": "fixed",
+            "rounds": 0,
+            "amount": 1,
+            "per": 10
+          },
+          "scaledModifiers": [],
+          "resourceEffects": [],
+          "liberation": {
+            "mode": "none",
+            "interval": 1,
+            "condition": "",
+            "resist": {
+              "mode": "resistance",
+              "characteristic": "",
+              "resistanceType": "physical",
+              "difficultyValue": 0,
+              "allowComposure": false
+            }
+          }
         }
       },
       "intermediate": {
@@ -74,9 +128,63 @@
         "description": {
           "value": "15 metros de abertura / 5000 kilómetros de distancia / 1000 presencias al día."
         },
-        "resistanceEffect": {
-          "value": 1000,
-          "type": "disease"
+        "appliedEffect": {
+          "effect": {
+            "icon": "icons/svg/aura.svg",
+            "disabled": false,
+            "changes": [],
+            "duration": {},
+            "transfer": false,
+            "flags": {}
+          },
+          "effectSourceUuid": null,
+          "effects": [
+            {
+              "failBy": 0,
+              "effect": {
+                "icon": "icons/svg/aura.svg",
+                "disabled": false,
+                "changes": [],
+                "duration": {},
+                "transfer": false,
+                "flags": {}
+              },
+              "effectSourceUuid": null
+            }
+          ],
+          "application": "onHit",
+          "resist": {
+            "mode": "resistance",
+            "defenderCharacteristics": [],
+            "attackerCharacteristics": [],
+            "difficultySource": "fixed",
+            "difficultyValue": 1000,
+            "types": [
+              "disease"
+            ],
+            "selection": "highest",
+            "allowComposure": false
+          },
+          "duration": {
+            "mode": "fixed",
+            "rounds": 0,
+            "amount": 1,
+            "per": 10
+          },
+          "scaledModifiers": [],
+          "resourceEffects": [],
+          "liberation": {
+            "mode": "none",
+            "interval": 1,
+            "condition": "",
+            "resist": {
+              "mode": "resistance",
+              "characteristic": "",
+              "resistanceType": "physical",
+              "difficultyValue": 0,
+              "allowComposure": false
+            }
+          }
         }
       },
       "advanced": {
@@ -95,9 +203,63 @@
         "description": {
           "value": "25 metros de abertura / 25000 kilómetros de distancia / 2000 presencias al día."
         },
-        "resistanceEffect": {
-          "value": 2000,
-          "type": "disease"
+        "appliedEffect": {
+          "effect": {
+            "icon": "icons/svg/aura.svg",
+            "disabled": false,
+            "changes": [],
+            "duration": {},
+            "transfer": false,
+            "flags": {}
+          },
+          "effectSourceUuid": null,
+          "effects": [
+            {
+              "failBy": 0,
+              "effect": {
+                "icon": "icons/svg/aura.svg",
+                "disabled": false,
+                "changes": [],
+                "duration": {},
+                "transfer": false,
+                "flags": {}
+              },
+              "effectSourceUuid": null
+            }
+          ],
+          "application": "onHit",
+          "resist": {
+            "mode": "resistance",
+            "defenderCharacteristics": [],
+            "attackerCharacteristics": [],
+            "difficultySource": "fixed",
+            "difficultyValue": 2000,
+            "types": [
+              "disease"
+            ],
+            "selection": "highest",
+            "allowComposure": false
+          },
+          "duration": {
+            "mode": "fixed",
+            "rounds": 0,
+            "amount": 1,
+            "per": 10
+          },
+          "scaledModifiers": [],
+          "resourceEffects": [],
+          "liberation": {
+            "mode": "none",
+            "interval": 1,
+            "condition": "",
+            "resist": {
+              "mode": "resistance",
+              "characteristic": "",
+              "resistanceType": "physical",
+              "difficultyValue": 0,
+              "allowComposure": false
+            }
+          }
         }
       },
       "arcane": {
@@ -115,6 +277,62 @@
         },
         "description": {
           "value": "50 metros de abertura / Cualquier distancia / Sin límite de presencia."
+        },
+        "appliedEffect": {
+          "effect": {
+            "icon": "icons/svg/aura.svg",
+            "disabled": false,
+            "changes": [],
+            "duration": {},
+            "transfer": false,
+            "flags": {}
+          },
+          "effectSourceUuid": null,
+          "effects": [
+            {
+              "failBy": 0,
+              "effect": {
+                "icon": "icons/svg/aura.svg",
+                "disabled": false,
+                "changes": [],
+                "duration": {},
+                "transfer": false,
+                "flags": {}
+              },
+              "effectSourceUuid": null
+            }
+          ],
+          "application": "onHit",
+          "resist": {
+            "mode": "none",
+            "defenderCharacteristics": [],
+            "attackerCharacteristics": [],
+            "difficultySource": "fixed",
+            "types": [],
+            "selection": "highest",
+            "allowComposure": false,
+            "difficultyValue": 0
+          },
+          "duration": {
+            "mode": "fixed",
+            "rounds": 0,
+            "amount": 0,
+            "per": 10
+          },
+          "scaledModifiers": [],
+          "resourceEffects": [],
+          "liberation": {
+            "mode": "none",
+            "interval": 1,
+            "condition": "",
+            "resist": {
+              "mode": "resistance",
+              "characteristic": "",
+              "resistanceType": "physical",
+              "difficultyValue": 0,
+              "allowComposure": false
+            }
+          }
         }
       }
     }

@@ -51,6 +51,62 @@
         },
         "description": {
           "value": "500 metros."
+        },
+        "appliedEffect": {
+          "effect": {
+            "icon": "icons/svg/aura.svg",
+            "disabled": false,
+            "changes": [],
+            "duration": {},
+            "transfer": false,
+            "flags": {}
+          },
+          "effectSourceUuid": null,
+          "effects": [
+            {
+              "failBy": 0,
+              "effect": {
+                "icon": "icons/svg/aura.svg",
+                "disabled": false,
+                "changes": [],
+                "duration": {},
+                "transfer": false,
+                "flags": {}
+              },
+              "effectSourceUuid": null
+            }
+          ],
+          "application": "onHit",
+          "resist": {
+            "mode": "none",
+            "defenderCharacteristics": [],
+            "attackerCharacteristics": [],
+            "difficultySource": "fixed",
+            "types": [],
+            "selection": "highest",
+            "allowComposure": false,
+            "difficultyValue": 0
+          },
+          "duration": {
+            "mode": "fixed",
+            "rounds": 0,
+            "amount": 0,
+            "per": 10
+          },
+          "scaledModifiers": [],
+          "resourceEffects": [],
+          "liberation": {
+            "mode": "none",
+            "interval": 1,
+            "condition": "",
+            "resist": {
+              "mode": "resistance",
+              "characteristic": "",
+              "resistanceType": "physical",
+              "difficultyValue": 0,
+              "allowComposure": false
+            }
+          }
         }
       },
       "intermediate": {
@@ -68,6 +124,62 @@
         },
         "description": {
           "value": "1 kilómetro."
+        },
+        "appliedEffect": {
+          "effect": {
+            "icon": "icons/svg/aura.svg",
+            "disabled": false,
+            "changes": [],
+            "duration": {},
+            "transfer": false,
+            "flags": {}
+          },
+          "effectSourceUuid": null,
+          "effects": [
+            {
+              "failBy": 0,
+              "effect": {
+                "icon": "icons/svg/aura.svg",
+                "disabled": false,
+                "changes": [],
+                "duration": {},
+                "transfer": false,
+                "flags": {}
+              },
+              "effectSourceUuid": null
+            }
+          ],
+          "application": "onHit",
+          "resist": {
+            "mode": "none",
+            "defenderCharacteristics": [],
+            "attackerCharacteristics": [],
+            "difficultySource": "fixed",
+            "types": [],
+            "selection": "highest",
+            "allowComposure": false,
+            "difficultyValue": 0
+          },
+          "duration": {
+            "mode": "fixed",
+            "rounds": 0,
+            "amount": 0,
+            "per": 10
+          },
+          "scaledModifiers": [],
+          "resourceEffects": [],
+          "liberation": {
+            "mode": "none",
+            "interval": 1,
+            "condition": "",
+            "resist": {
+              "mode": "resistance",
+              "characteristic": "",
+              "resistanceType": "physical",
+              "difficultyValue": 0,
+              "allowComposure": false
+            }
+          }
         }
       },
       "advanced": {
@@ -85,6 +197,62 @@
         },
         "description": {
           "value": "5 kilómetros / Tras un minuto, cualquiera es afectado por Mutación Caótica en Arcano."
+        },
+        "appliedEffect": {
+          "effect": {
+            "icon": "icons/svg/aura.svg",
+            "disabled": false,
+            "changes": [],
+            "duration": {},
+            "transfer": false,
+            "flags": {}
+          },
+          "effectSourceUuid": null,
+          "effects": [
+            {
+              "failBy": 0,
+              "effect": {
+                "icon": "icons/svg/aura.svg",
+                "disabled": false,
+                "changes": [],
+                "duration": {},
+                "transfer": false,
+                "flags": {}
+              },
+              "effectSourceUuid": null
+            }
+          ],
+          "application": "onHit",
+          "resist": {
+            "mode": "none",
+            "defenderCharacteristics": [],
+            "attackerCharacteristics": [],
+            "difficultySource": "fixed",
+            "types": [],
+            "selection": "highest",
+            "allowComposure": false,
+            "difficultyValue": 0
+          },
+          "duration": {
+            "mode": "fixed",
+            "rounds": 0,
+            "amount": 0,
+            "per": 10
+          },
+          "scaledModifiers": [],
+          "resourceEffects": [],
+          "liberation": {
+            "mode": "none",
+            "interval": 1,
+            "condition": "",
+            "resist": {
+              "mode": "resistance",
+              "characteristic": "",
+              "resistanceType": "physical",
+              "difficultyValue": 0,
+              "allowComposure": false
+            }
+          }
         }
       },
       "arcane": {
@@ -103,9 +271,63 @@
         "description": {
           "value": "25 kilómetros / Igual que Avanzado y a menos de 1 km del núcleo RM 160 o descreación."
         },
-        "resistanceEffect": {
-          "value": 160,
-          "type": "magic"
+        "appliedEffect": {
+          "effect": {
+            "icon": "icons/svg/aura.svg",
+            "disabled": false,
+            "changes": [],
+            "duration": {},
+            "transfer": false,
+            "flags": {}
+          },
+          "effectSourceUuid": null,
+          "effects": [
+            {
+              "failBy": 0,
+              "effect": {
+                "icon": "icons/svg/aura.svg",
+                "disabled": false,
+                "changes": [],
+                "duration": {},
+                "transfer": false,
+                "flags": {}
+              },
+              "effectSourceUuid": null
+            }
+          ],
+          "application": "onHit",
+          "resist": {
+            "mode": "resistance",
+            "defenderCharacteristics": [],
+            "attackerCharacteristics": [],
+            "difficultySource": "fixed",
+            "difficultyValue": 160,
+            "types": [
+              "magic"
+            ],
+            "selection": "highest",
+            "allowComposure": false
+          },
+          "duration": {
+            "mode": "fixed",
+            "rounds": 0,
+            "amount": 1,
+            "per": 10
+          },
+          "scaledModifiers": [],
+          "resourceEffects": [],
+          "liberation": {
+            "mode": "none",
+            "interval": 1,
+            "condition": "",
+            "resist": {
+              "mode": "resistance",
+              "characteristic": "",
+              "resistanceType": "physical",
+              "difficultyValue": 0,
+              "allowComposure": false
+            }
+          }
         }
       }
     }

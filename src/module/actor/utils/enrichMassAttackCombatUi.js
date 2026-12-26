@@ -44,6 +44,19 @@ export function getAppliedMassAttackBonus(actor, combat) {
 }
 
 /**
+ * Mass attack skill bonus for chat shortcuts (no combat dialog UI).
+ * Always enabled when the actor is a mass; target count comes from the snapshot.
+ * @param {import('../ABFActor').ABFActor | Actor} actor
+ * @param {unknown[] | null | undefined} [targets]
+ */
+export function getChatMassAttackBonus(actor, targets) {
+  return getAppliedMassAttackBonus(actor, {
+    massAttackBonusEnabled: true,
+    massTargetCount: Math.max(1, Array.isArray(targets) ? targets.length : 1)
+  });
+}
+
+/**
  * @param {Record<string, { value: number, apply: boolean }>} attackerCombatMod
  * @param {import('../ABFActor').ABFActor | Actor} actor
  * @param {object} combat

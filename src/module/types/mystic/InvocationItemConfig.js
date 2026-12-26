@@ -1,7 +1,10 @@
 import { ABFItems } from '../../items/ABFItems';
 import { openSimpleInputDialog } from '../../utils/dialogs/openSimpleInputDialog';
 import { ABFItemConfigFactory } from '../ABFItemConfig';
-import { ensureResistanceCheck } from '../common/resistanceCheck.js';
+import {
+  ensureAppliedExternalEffect,
+  isAppliedExternalEffectActive
+} from '../common/effectApplicationCheck.js';
 
 /**
  * Initial data for a new invocation (deity).
@@ -89,11 +92,11 @@ export const InvocationItemConfig = ABFItemConfigFactory({
         power.system.appearance?.value ?? '',
         { async: true }
       );
-      const resistance = ensureResistanceCheck(power.system.resistance, {
+      const appliedEffect = ensureAppliedExternalEffect(power.system.appliedEffect, {
         scalable: true
       });
-      power.system.resistance = resistance;
-      power.system.hasResistanceCheck = resistance.types.length > 0;
+      power.system.appliedEffect = appliedEffect;
+      power.system.hasAppliedEffect = isAppliedExternalEffectActive(appliedEffect);
     }
   }
 });

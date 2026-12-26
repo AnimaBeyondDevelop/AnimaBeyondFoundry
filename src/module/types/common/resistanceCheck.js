@@ -2,6 +2,7 @@ import {
   createScalableStat,
   ensureScalableStat,
   evaluateScalableStat,
+  readScaleMax,
   DEFAULT_ENTITY_POWER_SCALE_PER
 } from '../mystic/entityPowerScale.js';
 
@@ -15,7 +16,8 @@ export const ResistanceTypes = {
   DISEASE: 'disease',
   POISON: 'poison',
   MAGIC: 'magic',
-  PSYCHIC: 'psychic'
+  PSYCHIC: 'psychic',
+  PRESENCE: 'presence'
 };
 
 /** @readonly */
@@ -47,7 +49,8 @@ export const RESISTANCE_TYPE_ABBREVIATIONS = Object.freeze({
   [ResistanceTypes.DISEASE]: 'RE',
   [ResistanceTypes.POISON]: 'RV',
   [ResistanceTypes.MAGIC]: 'RM',
-  [ResistanceTypes.PSYCHIC]: 'RP'
+  [ResistanceTypes.PSYCHIC]: 'RP',
+  [ResistanceTypes.PRESENCE]: 'Pres'
 });
 
 /**
@@ -243,6 +246,7 @@ export function resistanceCheckToFormFields(
     fields[`${prefix}Difficulty`] = value;
     fields[`${prefix}DifficultyScaleAmount`] = scale.amount;
     fields[`${prefix}DifficultyScalePer`] = scale.per;
+    fields[`${prefix}DifficultyScaleMax`] = scale.max;
   } else {
     fields[`${prefix}Difficulty`] = ensured.value;
   }
@@ -299,7 +303,8 @@ export function resistanceCheckFromFormData(
       value: Number(formData[`${prefix}Difficulty`] ?? 0) || 0,
       scale: {
         amount: Number(formData[`${prefix}DifficultyScaleAmount`] ?? 0) || 0,
-        per: perRaw > 0 ? perRaw : DEFAULT_ENTITY_POWER_SCALE_PER
+        per: perRaw > 0 ? perRaw : DEFAULT_ENTITY_POWER_SCALE_PER,
+        max: readScaleMax(formData[`${prefix}DifficultyScaleMax`])
       },
       types,
       selection,
@@ -314,24 +319,5 @@ export function resistanceCheckFromFormData(
     selection,
     application,
     allowComposure
-  };
-}
-
-/**
- * Shared getData payload for dialogs that embed the resistance-check partial (fixed).
- * @param {object | undefined} resistanceEffect
- * @param {typeof import('../ABFConfig.js').ABFConfig} [config]
- */
-export function resistanceCheckDialogData(resistanceEffect, config) {
-  return {
-    resistanceFieldPrefix: 'resistance',
-    resistanceScalable: false,
-    resistanceTypeOptions: config?.iterables?.resistances ?? {},
-    resistanceSelectionModes: config?.iterables?.resistanceSelectionModes ?? {},
-    resistanceApplicationModes: config?.iterables?.resistanceApplicationModes ?? {},
-    ...resistanceCheckToFormFields(resistanceEffect, {
-      prefix: 'resistance',
-      scalable: false
-    })
   };
 }

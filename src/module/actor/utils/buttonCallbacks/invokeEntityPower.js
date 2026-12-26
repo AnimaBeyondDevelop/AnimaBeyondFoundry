@@ -11,12 +11,21 @@ import {
 import { EntityPowerTypes } from '../../../types/mystic/EntityPowerItemConfig.js';
 import { resolveEntityPowerScaledStats, formatScalableStatBreakdown } from '../../../types/mystic/entityPowerScale.js';
 import {
+  ensureAppliedExternalEffect,
+  isAppliedExternalEffectActive,
+  EffectResistModes,
+  resolveResistDifficultyValue
+} from '../../../types/common/effectApplicationCheck.js';
+import {
   RESISTANCE_TYPE_ABBREVIATIONS,
-  ResistanceSelectionModes,
-  resolveResistanceCheck
+  ResistanceSelectionModes
 } from '../../../types/common/resistanceCheck.js';
 import { getSnapshotTargets } from '../getSnapshotTargets.js';
 import { combineMassAttackDamage } from '../applyMassAttackDamage.js';
+import { getChatMassAttackBonus } from '../enrichMassAttackCombatUi.js';
+import { maybePromptAutomaticExternalEffect } from '../../../effects/maybePromptAutomaticExternalEffect.js';
+import { postExternalEffectMessage } from '../../../effects/postExternalEffectMessage.js';
+import { buildOnHitEffects } from '../../../effects/buildAttackEffectPayload.js';
 
 /**
  * @param {import('../../../actor/ABFActor').ABFActor} actor
@@ -197,37 +206,53 @@ function buildScaledStatsContent(power, margin) {
     }
   }
 
-  const resistance = resolveResistanceCheck(system.resistance, margin);
-  if (resistance.active) {
-    const typeLabels = resistance.types
-      .map(key => {
-        const abbr = RESISTANCE_TYPE_ABBREVIATIONS[key];
-        const name = i18n.localize(`anima.ui.resistances.${key}`);
-        return abbr ? `${name} (${abbr})` : name;
-      })
-      .join(' / ');
-    const selectionNote =
-      resistance.types.length > 1
-        ? ` (${i18n.localize(
-            resistance.selection === ResistanceSelectionModes.LOWEST
-              ? 'anima.ui.resistanceCheck.selection.lowest.title'
-              : 'anima.ui.resistanceCheck.selection.highest.title'
-          )})`
-        : '';
-    const difficultyDisplay = system.resistance?.scale
-      ? formatScalableStatBreakdown(system.resistance, margin)
-      : String(resistance.difficulty);
-    rows.push({
-      label: i18n.localize('anima.ui.resistanceCheck.difficulty.title'),
-      value: `${difficultyDisplay} — ${typeLabels}${selectionNote}`
-    });
+  const appliedEffect = ensureAppliedExternalEffect(system.appliedEffect, {
+    scalable: true
+  });
+  if (isAppliedExternalEffectActive(appliedEffect)) {
+    const difficulty = resolveResistDifficultyValue(appliedEffect.resist, margin);
+    if (appliedEffect.resist.mode === EffectResistModes.RESISTANCE) {
+      const typeLabels = appliedEffect.resist.types
+        .map(key => {
+          const abbr = RESISTANCE_TYPE_ABBREVIATIONS[key];
+          const name = i18n.localize(`anima.ui.resistances.${key}`);
+          return abbr ? `${name} (${abbr})` : name;
+        })
+        .join(' / ');
+      const selectionNote =
+        appliedEffect.resist.types.length > 1
+          ? ` (${i18n.localize(
+              appliedEffect.resist.selection === ResistanceSelectionModes.LOWEST
+                ? 'anima.ui.resistanceCheck.selection.lowest.title'
+                : 'anima.ui.resistanceCheck.selection.highest.title'
+            )})`
+          : '';
+      const difficultyDisplay = appliedEffect.resist?.scale
+        ? formatScalableStatBreakdown(
+            {
+              value: appliedEffect.resist.difficultyValue,
+              scale: appliedEffect.resist.scale
+            },
+            margin
+          )
+        : String(difficulty);
+      rows.push({
+        label: i18n.localize('anima.ui.resistanceCheck.difficulty.title'),
+        value: `${difficultyDisplay} — ${typeLabels}${selectionNote}`
+      });
+    } else {
+      rows.push({
+        label: i18n.localize('anima.ui.resistanceCheck.difficulty.title'),
+        value: String(difficulty)
+      });
+    }
     rows.push({
       label: i18n.localize('anima.ui.resistanceCheck.application.title'),
       value: i18n.localize(
-        `anima.ui.resistanceCheck.application.${resistance.application}.title`
+        `anima.ui.resistanceCheck.application.${appliedEffect.application}.title`
       )
     });
-    if (resistance.allowComposure) {
+    if (appliedEffect.resist.allowComposure) {
       rows.push({
         label: i18n.localize('anima.ui.resistanceCheck.allowComposure.title'),
         value: i18n.localize('anima.ui.resistanceCheck.allowComposure.yes')
@@ -275,14 +300,20 @@ function buildEntityPowerWeaponProxy(power) {
  * @param {object} power
  * @param {Record<string, number>} scaled
  */
-async function sendEntityPowerAttack(actor, power, scaled) {
+async function sendEntityPowerAttack(actor, power, scaled, onHitEffects = []) {
   const attackAbility = Number(scaled.attackAbility) || 0;
   const die =
     attackAbility >= 200
       ? actor.system.general.diceSettings.abilityMasteryDie.value
       : actor.system.general.diceSettings.abilityDie.value;
 
-  const roll = new ABFFoundryRoll(`${die} + ${attackAbility}`, actor.system);
+  const targets = getSnapshotTargets();
+  const massBonus = getChatMassAttackBonus(actor, targets);
+
+  const roll = new ABFFoundryRoll(
+    `${die} + ${attackAbility} + ${massBonus}`,
+    actor.system
+  );
   await roll.evaluate({ async: true });
 
   await roll.toMessage({
@@ -322,7 +353,8 @@ async function sendEntityPowerAttack(actor, power, scaled) {
     .critDamageBonus(0)
     .attackerId(actor.id)
     .weaponId(power._id)
-    .targets(getSnapshotTargets())
+    .onHitEffects(onHitEffects)
+    .targets(targets)
     .build()
     .toChatMessage({ actor, weapon: weaponProxy });
 }
@@ -370,14 +402,40 @@ async function applyEntityPowerSuccessEffects(actor, power, margin) {
   const powerType = system.powerType?.value ?? EntityPowerTypes.ATTACK;
   const scaled = resolveEntityPowerScaledStats(system, margin);
 
-  if (powerType === EntityPowerTypes.ATTACK) {
-    await sendEntityPowerAttack(actor, power, scaled);
-    return;
-  }
+  const appliedEffect = ensureAppliedExternalEffect(system.appliedEffect, {
+    scalable: true
+  });
+  const effectMeta = { effectName: power.name, sourceUuid: power.uuid };
 
-  if (powerType === EntityPowerTypes.DEFENSE) {
+  // `onHit` only travels with an attack power; any other power type has no hit roll,
+  // so its effect is applied on summon success like an `automatic` one.
+  const onHitEffects =
+    powerType === EntityPowerTypes.ATTACK
+      ? buildOnHitEffects(appliedEffect, effectMeta)
+      : [];
+
+  if (powerType === EntityPowerTypes.ATTACK) {
+    await sendEntityPowerAttack(actor, power, scaled, onHitEffects);
+  } else if (powerType === EntityPowerTypes.DEFENSE) {
     await castEntityPowerDefenseShield(actor, power, scaled);
   }
+
+  await postExternalEffectMessage({
+    actor,
+    definition: appliedEffect,
+    margin,
+    ...effectMeta
+  });
+
+  if (onHitEffects.length) return;
+
+  await maybePromptAutomaticExternalEffect({
+    definition: appliedEffect,
+    attackerActor: actor,
+    margin,
+    ignoreMode: powerType !== EntityPowerTypes.ATTACK,
+    ...effectMeta
+  });
 }
 
 /**

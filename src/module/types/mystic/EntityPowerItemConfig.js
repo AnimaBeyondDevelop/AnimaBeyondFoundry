@@ -1,9 +1,9 @@
+import { createScalableStat } from './entityPowerScale';
+import { createAppliedExternalEffect } from '../common/effectApplicationCheck.js';
+import { NoneWeaponCritic } from '../combat/WeaponItemConfig.js';
+import { ABFItemConfigFactory } from '../ABFItemConfig';
 import { ABFItems } from '../../items/ABFItems';
 import { openSimpleInputDialog } from '../../utils/dialogs/openSimpleInputDialog';
-import { ABFItemConfigFactory } from '../ABFItemConfig';
-import { NoneWeaponCritic } from '../combat/WeaponItemConfig.js';
-import { createScalableStat } from './entityPowerScale';
-import { createScalableResistanceCheck } from '../common/resistanceCheck.js';
 
 /**
  * @readonly
@@ -48,7 +48,7 @@ export const INITIAL_ENTITY_POWER_DATA = {
   ignoreArmor: { value: false },
   critBonus: createScalableStat(0),
   automaticCrit: { value: false },
-  resistance: createScalableResistanceCheck(0),
+  appliedEffect: createAppliedExternalEffect({ scalable: true }),
   description: { value: '' },
   duration: { value: '' },
   appearance: { value: '' },

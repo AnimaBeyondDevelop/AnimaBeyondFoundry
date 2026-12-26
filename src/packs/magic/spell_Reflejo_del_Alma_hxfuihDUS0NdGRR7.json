@@ -52,9 +52,63 @@
         "description": {
           "value": "RM 140 / Copia entidades de hasta Nivel 3."
         },
-        "resistanceEffect": {
-          "value": 140,
-          "type": "magic"
+        "appliedEffect": {
+          "effect": {
+            "icon": "icons/svg/aura.svg",
+            "disabled": false,
+            "changes": [],
+            "duration": {},
+            "transfer": false,
+            "flags": {}
+          },
+          "effectSourceUuid": null,
+          "effects": [
+            {
+              "failBy": 0,
+              "effect": {
+                "icon": "icons/svg/aura.svg",
+                "disabled": false,
+                "changes": [],
+                "duration": {},
+                "transfer": false,
+                "flags": {}
+              },
+              "effectSourceUuid": null
+            }
+          ],
+          "application": "onHit",
+          "resist": {
+            "mode": "resistance",
+            "defenderCharacteristics": [],
+            "attackerCharacteristics": [],
+            "difficultySource": "fixed",
+            "difficultyValue": 140,
+            "types": [
+              "magic"
+            ],
+            "selection": "highest",
+            "allowComposure": false
+          },
+          "duration": {
+            "mode": "fixed",
+            "rounds": 0,
+            "amount": 1,
+            "per": 10
+          },
+          "scaledModifiers": [],
+          "resourceEffects": [],
+          "liberation": {
+            "mode": "none",
+            "interval": 1,
+            "condition": "",
+            "resist": {
+              "mode": "resistance",
+              "characteristic": "",
+              "resistanceType": "physical",
+              "difficultyValue": 0,
+              "allowComposure": false
+            }
+          }
         }
       },
       "intermediate": {
@@ -73,9 +127,63 @@
         "description": {
           "value": "RM 160 / Copia entidades de hasta Nivel 5."
         },
-        "resistanceEffect": {
-          "value": 160,
-          "type": "magic"
+        "appliedEffect": {
+          "effect": {
+            "icon": "icons/svg/aura.svg",
+            "disabled": false,
+            "changes": [],
+            "duration": {},
+            "transfer": false,
+            "flags": {}
+          },
+          "effectSourceUuid": null,
+          "effects": [
+            {
+              "failBy": 0,
+              "effect": {
+                "icon": "icons/svg/aura.svg",
+                "disabled": false,
+                "changes": [],
+                "duration": {},
+                "transfer": false,
+                "flags": {}
+              },
+              "effectSourceUuid": null
+            }
+          ],
+          "application": "onHit",
+          "resist": {
+            "mode": "resistance",
+            "defenderCharacteristics": [],
+            "attackerCharacteristics": [],
+            "difficultySource": "fixed",
+            "difficultyValue": 160,
+            "types": [
+              "magic"
+            ],
+            "selection": "highest",
+            "allowComposure": false
+          },
+          "duration": {
+            "mode": "fixed",
+            "rounds": 0,
+            "amount": 1,
+            "per": 10
+          },
+          "scaledModifiers": [],
+          "resourceEffects": [],
+          "liberation": {
+            "mode": "none",
+            "interval": 1,
+            "condition": "",
+            "resist": {
+              "mode": "resistance",
+              "characteristic": "",
+              "resistanceType": "physical",
+              "difficultyValue": 0,
+              "allowComposure": false
+            }
+          }
         }
       },
       "advanced": {
@@ -94,9 +202,63 @@
         "description": {
           "value": "RM 180 / Copia entidades de hasta Nivel 8 / Imita poderes de hasta Gnosis 25."
         },
-        "resistanceEffect": {
-          "value": 180,
-          "type": "magic"
+        "appliedEffect": {
+          "effect": {
+            "icon": "icons/svg/aura.svg",
+            "disabled": false,
+            "changes": [],
+            "duration": {},
+            "transfer": false,
+            "flags": {}
+          },
+          "effectSourceUuid": null,
+          "effects": [
+            {
+              "failBy": 0,
+              "effect": {
+                "icon": "icons/svg/aura.svg",
+                "disabled": false,
+                "changes": [],
+                "duration": {},
+                "transfer": false,
+                "flags": {}
+              },
+              "effectSourceUuid": null
+            }
+          ],
+          "application": "onHit",
+          "resist": {
+            "mode": "resistance",
+            "defenderCharacteristics": [],
+            "attackerCharacteristics": [],
+            "difficultySource": "fixed",
+            "difficultyValue": 180,
+            "types": [
+              "magic"
+            ],
+            "selection": "highest",
+            "allowComposure": false
+          },
+          "duration": {
+            "mode": "fixed",
+            "rounds": 0,
+            "amount": 1,
+            "per": 10
+          },
+          "scaledModifiers": [],
+          "resourceEffects": [],
+          "liberation": {
+            "mode": "none",
+            "interval": 1,
+            "condition": "",
+            "resist": {
+              "mode": "resistance",
+              "characteristic": "",
+              "resistanceType": "physical",
+              "difficultyValue": 0,
+              "allowComposure": false
+            }
+          }
         }
       },
       "arcane": {
@@ -115,9 +277,63 @@
         "description": {
           "value": "RM 200 / Copia entidades de hasta Nivel 12 / Imita poderes de hasta Gnosis 30."
         },
-        "resistanceEffect": {
-          "value": 200,
-          "type": "magic"
+        "appliedEffect": {
+          "effect": {
+            "icon": "icons/svg/aura.svg",
+            "disabled": false,
+            "changes": [],
+            "duration": {},
+            "transfer": false,
+            "flags": {}
+          },
+          "effectSourceUuid": null,
+          "effects": [
+            {
+              "failBy": 0,
+              "effect": {
+                "icon": "icons/svg/aura.svg",
+                "disabled": false,
+                "changes": [],
+                "duration": {},
+                "transfer": false,
+                "flags": {}
+              },
+              "effectSourceUuid": null
+            }
+          ],
+          "application": "onHit",
+          "resist": {
+            "mode": "resistance",
+            "defenderCharacteristics": [],
+            "attackerCharacteristics": [],
+            "difficultySource": "fixed",
+            "difficultyValue": 200,
+            "types": [
+              "magic"
+            ],
+            "selection": "highest",
+            "allowComposure": false
+          },
+          "duration": {
+            "mode": "fixed",
+            "rounds": 0,
+            "amount": 1,
+            "per": 10
+          },
+          "scaledModifiers": [],
+          "resourceEffects": [],
+          "liberation": {
+            "mode": "none",
+            "interval": 1,
+            "condition": "",
+            "resist": {
+              "mode": "resistance",
+              "characteristic": "",
+              "resistanceType": "physical",
+              "difficultyValue": 0,
+              "allowComposure": false
+            }
+          }
         }
       }
     }

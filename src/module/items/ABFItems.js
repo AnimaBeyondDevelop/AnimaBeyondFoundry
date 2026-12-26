@@ -36,7 +36,8 @@ export const ABFItems = /** @type {const} */ ({
   ARMOR: 'armor',
   SUPERNATURAL_SHIELD: 'supernaturalShield',
   INVENTORY_ITEM: 'inventoryItem',
-  EFFECT: 'effect'
+  EFFECT: 'effect',
+  EXTERNAL_EFFECT: 'externalEffect'
 });
 
 /** @typedef {ValueOf<typeof ABFItems>} ABFItemsEnum */

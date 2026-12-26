@@ -23,12 +23,16 @@ export default class ABFFoundryRoll extends Roll {
    * @param {Partial<RollTerm.EvaluationOptions>} [options]
    */
   constructor(rawFormula, data, options) {
-    let formula = rawFormula.trim();
+    // Roll.fromData does `new ABFFoundryRoll()` and assigns formula/terms after.
+    let formula = rawFormula;
+    if (typeof formula === 'string') {
+      formula = formula.trim();
 
-    // In FoundryVTT 0.8.8 I don't know why but the system inserts at the end a "+ "
-    // so here, if we found that the end of the formula is "+ " we remove it
-    if (formula.endsWith('+')) {
-      formula = formula.substr(0, formula.length - 1);
+      // In FoundryVTT 0.8.8 I don't know why but the system inserts at the end a "+ "
+      // so here, if we found that the end of the formula is "+ " we remove it
+      if (formula.endsWith('+')) {
+        formula = formula.substr(0, formula.length - 1);
+      }
     }
 
     super(formula, data, options);
@@ -37,19 +41,21 @@ export default class ABFFoundryRoll extends Roll {
       this.data = data;
     }
 
-    if (this.formula.includes('xa')) {
+    const parsedFormula = this.formula ?? '';
+
+    if (parsedFormula.includes('xa')) {
       this.animabfRoll = new ABFExploderRoll(this);
     }
 
-    if (this.formula.includes('Initiative')) {
+    if (parsedFormula.includes('Initiative')) {
       this.animabfRoll = new ABFInitiativeRoll(this);
     }
 
-    if (this.formula.includes('ControlRoll')) {
+    if (parsedFormula.includes('ControlRoll')) {
       this.animabfRoll = new ABFControlRoll(this);
     }
 
-    if (this.formula.includes('PsychicRoll')) {
+    if (parsedFormula.includes('PsychicRoll')) {
       this.animabfRoll = new ABFPsychicRoll(this);
     }
   }

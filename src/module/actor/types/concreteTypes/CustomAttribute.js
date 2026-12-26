@@ -8,7 +8,8 @@ export class CustomAttribute extends BaseType {
       dataType: 'number',
       stringData: '',
       boolData: false,
-      numberData: 0
+      numberData: 0,
+      locked: false
     };
   }
 
@@ -51,6 +52,11 @@ export class CustomAttribute extends BaseType {
     const numberData = Number(out.numberData ?? 0);
     out.numberData = Number.isFinite(numberData) ? numberData : 0;
 
+    if (out.locked && typeof out.locked === 'object' && 'value' in out.locked) {
+      out.locked = out.locked.value;
+    }
+    out.locked = out.locked === true || out.locked === 'true' || out.locked === 1;
+
     delete out.tipo;
 
     return out;
@@ -65,9 +71,10 @@ export class CustomAttribute extends BaseType {
         dataType: 'Tipo',
         stringData: 'String',
         boolData: 'Bool',
-        numberData: 'Number'
+        numberData: 'Number',
+        locked: 'Locked'
       },
-      order: ['key', 'dataType', 'stringData', 'boolData', 'numberData'],
+      order: ['key', 'dataType', 'stringData', 'boolData', 'numberData', 'locked'],
       overrides: {
         dataType: {
           kind: 'select',

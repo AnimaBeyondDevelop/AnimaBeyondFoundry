@@ -18,6 +18,11 @@ import {
   isTypedNodeDeletable,
   resolveTypedNodeDeletableConfig
 } from './types/typedNodeSheetMenuConfig.js';
+import { canUserModifyCustomAttributeAtPath } from './utils/customAttributeLock.js';
+import {
+  canUserToggleExternalEffect,
+  warnExternalEffectToggleDenied
+} from '../effects/externalEffectPermissions.js';
 import { findEffectLinkedToItem } from './utils/findEffectLinkedToItem.js';
 import { ensureLinkedEffectForItem } from './utils/ensureLinkedEffectForItem.js';
 import { activateItemReorder } from './utils/activateItemReorder.js';
@@ -30,6 +35,11 @@ import {
   closeTrackedChildApps,
   renderChildAppAboveParent
 } from './utils/childAppStacking.js';
+import {
+  attachCopyPathMenu,
+  copyPathMenuItem,
+  resolveCopyPath
+} from './utils/copyDataPath.js';
 
 /** @typedef {import('./constants').TActorData} TData */
 /** @typedef {typeof FormApplication<FormApplicationOptions, TData, TData>} TFormApplication */
@@ -188,16 +198,22 @@ export default class ABFActorSheet extends ActorSheetV1 {
     }
 
     sheet.config = CONFIG.config;
+    sheet.isGM = !!game.user?.isGM;
 
     const permissions = game.settings.get(
       game.animabf.id,
       ABFSettingsKeys.MODIFY_DICE_FORMULAS_PERMISSION
     );
     sheet.canModifyDice = permissions?.[game.user.role] === true;
+    sheet.canToggleExternalEffect = canUserToggleExternalEffect();
 
     // Use embedded item collection directly
     sheet.effects = actor.items
       .filter(i => i && i.type === ABFItems.EFFECT)
+      .sort((a, b) => a.sort - b.sort);
+
+    sheet.externalEffects = actor.items
+      .filter(i => i && i.type === ABFItems.EXTERNAL_EFFECT)
       .sort((a, b) => a.sort - b.sort);
 
     return sheet;
@@ -205,6 +221,8 @@ export default class ABFActorSheet extends ActorSheetV1 {
 
   activateListeners(html) {
     super.activateListeners(html);
+
+    this._activateCopyPathMenu(html);
 
     if (!this.options.editable) return;
 
@@ -231,15 +249,49 @@ export default class ABFActorSheet extends ActorSheetV1 {
     html.on('keydown', 'input', ev => {
       if (ev.key !== 'Enter') return;
       // Leave checkboxes/radios alone; Enter is not their primary commit path.
-      if (ev.currentTarget.type === 'checkbox' || ev.currentTarget.type === 'radio') return;
+      if (ev.currentTarget.type === 'checkbox' || ev.currentTarget.type === 'radio')
+        return;
 
       ev.preventDefault();
       ev.currentTarget.blur();
     });
   }
 
+  _copyPathContext() {
+    return {
+      root: this.actor,
+      signal: 'class',
+      getEmbedded: id => this.actor.items?.get?.(id) ?? null,
+      internalConfigs: Object.values(ALL_ITEM_CONFIGURATIONS)
+    };
+  }
+
+  _copyPathMenuItem() {
+    return copyPathMenuItem(target => resolveCopyPath(target, this._copyPathContext()));
+  }
+
+  /**
+   * Copy path stays available when the sheet is not editable. Row menus that
+   * already exist own their right-click; everything else gets a one-entry menu.
+   * @param {JQuery|HTMLElement} html
+   */
+  _activateCopyPathMenu(html) {
+    const itemRows = Object.values(ALL_ITEM_CONFIGURATIONS)
+      .map(item => item.selectors?.rowSelector)
+      .filter(Boolean);
+    const ownedSelectors = this.options.editable
+      ? ['.base-type-row', '.modifiers .all-actions', ...itemRows]
+      : itemRows;
+
+    attachCopyPathMenu(html, {
+      ownedSelectors,
+      resolve: target => resolveCopyPath(target, this._copyPathContext())
+    });
+  }
+
   _activateTypedNodeContextMenu(html) {
-    const ContextMenuImpl = foundry.applications?.ux?.ContextMenu?.implementation ?? ContextMenu;
+    const ContextMenuImpl =
+      foundry.applications?.ux?.ContextMenu?.implementation ?? ContextMenu;
     const isV14 = !!foundry.applications?.ux?.ContextMenu?.implementation;
     const sheet = this;
 
@@ -250,8 +302,10 @@ export default class ABFActorSheet extends ActorSheetV1 {
         {
           name: game.i18n.localize('contextualMenu.common.options.edit') ?? 'Edit…',
           icon: '<i class="fas fa-edit"></i>',
-          callback: target => sheet._openBaseTypeEditor(target instanceof HTMLElement ? target : target[0])
+          callback: target =>
+            sheet._openBaseTypeEditor(target instanceof HTMLElement ? target : target[0])
         },
+        sheet._copyPathMenuItem(),
         {
           name: game.i18n.localize('contextualMenu.common.options.delete') ?? 'Delete',
           icon: '<i class="fas fa-trash"></i>',
@@ -297,7 +351,8 @@ export default class ABFActorSheet extends ActorSheetV1 {
             ) ?? 'Open breakdown',
           icon: '<i class="fas fa-list"></i>',
           callback: () => openAllActionsBreakdown(sheet)
-        }
+        },
+        sheet._copyPathMenuItem()
       ],
       ...(isV14 ? [{ jQuery: false }] : [])
     );
@@ -379,9 +434,7 @@ export default class ABFActorSheet extends ActorSheetV1 {
       const { ui } = this.actor.system;
       const stored = ui.contractibleItems?.[contractibleItemId];
       const currentlyContracted =
-        stored === undefined
-          ? contractedByDefault === 'true'
-          : !!stored;
+        stored === undefined ? contractedByDefault === 'true' : !!stored;
 
       ui.contractibleItems = {
         ...ui.contractibleItems,
@@ -395,6 +448,7 @@ export default class ABFActorSheet extends ActorSheetV1 {
   _activateItemsDragAndContextMenus(html) {
     const handler = ev => {
       if (ev.target?.closest?.('.item-drag-handle')) return;
+      // Must stay synchronous: HTML5 dragstart requires setData in the same tick.
       this._onDragStart(ev);
     };
 
@@ -429,6 +483,31 @@ export default class ABFActorSheet extends ActorSheetV1 {
 
   _activateEffectControls(html) {
     html.find('.effect-control').click(this._onEffectControl.bind(this));
+    html.find('.external-effect-control').click(this._onExternalEffectControl.bind(this));
+  }
+
+  async _onExternalEffectControl(event) {
+    event.preventDefault();
+    const a = event.currentTarget;
+    const { action } = a.dataset;
+    const li = a.closest('.external-effect');
+    const itemId = li?.dataset.itemId;
+    const item = itemId ? this.actor.items.get(itemId) : null;
+    if (!item || item.type !== ABFItems.EXTERNAL_EFFECT) return;
+
+    if (action === 'toggle') {
+      if (!canUserToggleExternalEffect()) {
+        warnExternalEffectToggleDenied();
+        // Restore the checkbox the user just flipped.
+        return this.render(false);
+      }
+      const active = !!a.checked;
+      await item.update({ 'system.active': active });
+      const effect = this._getLinkedEffect(item);
+      if (effect) {
+        await effect.update({ disabled: !active });
+      }
+    }
   }
 
   _openBaseTypeEditor(el) {
@@ -437,6 +516,13 @@ export default class ABFActorSheet extends ActorSheetV1 {
 
     const node = this.actor.typedNodes?.get(path) ?? null;
     if (!node) return;
+
+    if (!canUserModifyCustomAttributeAtPath(this.actor, path, game.user)) {
+      ui.notifications?.warn(
+        game.i18n.localize('anima.ui.effects.customAttributes.locked.warn')
+      );
+      return;
+    }
 
     const { type } = node.constructor;
 
@@ -493,21 +579,22 @@ export default class ABFActorSheet extends ActorSheetV1 {
         // get linked AE
         const effect = this._getLinkedEffect(item);
 
-        const deletions = [];
+        // Item first, then its AE: deleting both at once makes the orphan cleanup of
+        // `deleteActiveEffect` race with the item deletion ("Item ... does not exist").
+        await this.actor.deleteEmbeddedDocuments('Item', [itemId]);
 
-        // delete item
-        deletions.push(this.actor.deleteEmbeddedDocuments('Item', [itemId]));
-
-        // delete linked AE
-        if (effect) {
-          deletions.push(this.actor.deleteEmbeddedDocuments('ActiveEffect', [effect.id]));
+        if (effect && this.actor.effects.has(effect.id)) {
+          await this.actor.deleteEmbeddedDocuments('ActiveEffect', [effect.id]);
         }
-
-        return Promise.all(deletions);
+        return;
       }
 
       case 'toggle': {
         if (!item) return;
+
+        if (item.type === ABFItems.EXTERNAL_EFFECT && !canUserToggleExternalEffect()) {
+          return warnExternalEffectToggleDenied();
+        }
 
         const newActive = !item.system.active;
         await item.update({ 'system.active': newActive });
@@ -534,11 +621,7 @@ export default class ABFActorSheet extends ActorSheetV1 {
       let formula = dataset.rollPath
         ? `${this._getRollDieFormula(dataset.roll)} + ${rollValue} + ${mod ?? 0}`
         : `${dataset.roll}+ ${mod ?? 0}`;
-      const masteryValue = this._getMasteryValueFromDataset(
-        element,
-        dataset,
-        rollValue
-      );
+      const masteryValue = this._getMasteryValueFromDataset(element, dataset, rollValue);
       if (masteryValue >= 200) {
         formula = formula.replace(
           this.actor.system.general.diceSettings.abilityDie.value,
@@ -558,10 +641,7 @@ export default class ABFActorSheet extends ActorSheetV1 {
         flavor: label
       });
 
-      if (
-        String(dataset.rollPath ?? '').includes('withstandPain') &&
-        event.shiftKey
-      ) {
+      if (String(dataset.rollPath ?? '').includes('withstandPain') && event.shiftKey) {
         await this.actor.update({
           'system.general.modifiers.allActionsPenalties.withstandPainMitigation.value':
             getWithstandPainMitigation(roll.total)
@@ -674,7 +754,8 @@ export default class ABFActorSheet extends ActorSheetV1 {
     }
 
     otherItems.push(
-      ...(itemConfig.contextMenuConfig?.buildExtraOptionsInContextMenu?.(this.actor) ?? [])
+      ...(itemConfig.contextMenuConfig?.buildExtraOptionsInContextMenu?.(this.actor) ??
+        [])
     );
 
     if (!hideDeleteRow) {
@@ -691,7 +772,8 @@ export default class ABFActorSheet extends ActorSheetV1 {
           if (customCallbackFn) {
             customCallbackFn(this.actor, target);
           } else {
-            const id = (target instanceof HTMLElement ? target : target[0]).dataset.itemId;
+            const id = (target instanceof HTMLElement ? target : target[0]).dataset
+              .itemId;
 
             if (!id) {
               throw new Error(
@@ -764,7 +846,12 @@ export default class ABFActorSheet extends ActorSheetV1 {
       menu._setFixedPosition = (menuEl, target, options = {}) => {
         setFixedPosition(menuEl, target, options);
         const ev = options.event;
-        if (!menuEl || !ev || !Number.isFinite(ev.clientX) || !Number.isFinite(ev.clientY)) {
+        if (
+          !menuEl ||
+          !ev ||
+          !Number.isFinite(ev.clientX) ||
+          !Number.isFinite(ev.clientY)
+        ) {
           return;
         }
         const pad = 2;
@@ -835,8 +922,37 @@ export default class ABFActorSheet extends ActorSheetV1 {
     return created;
   }
 
+  /**
+   * Before Foundry serializes drag data, mirror the linked ActiveEffect into
+   * the Item source so `system.effectData.changes` (attribute key + value)
+   * survive export to the world Items tab / compendia.
+   * @override
+   */
+  _onDragStart(event) {
+    const row = event.currentTarget;
+    const itemId = row?.dataset?.itemId;
+    const item = itemId ? this.actor.items.get(itemId) : null;
+
+    if (item?.type === ABFItems.EFFECT) {
+      const effect = this._getLinkedEffect(item);
+      if (effect && typeof item.applyActiveEffectToSource === 'function') {
+        item.applyActiveEffectToSource(effect);
+        // Persist in the background; drag payload already has the flushed source.
+        item.fromActiveEffect(effect).catch(() => {});
+      }
+    }
+
+    return super._onDragStart(event);
+  }
+
+  /**
+   * Keep Item.system.effectData in sync with the linked ActiveEffect for the
+   * whole lifetime of the AE config sheet. A previous one-shot hook dropped
+   * after the first update (often the forced `transfer: false`), so later
+   * edits to change key/value never reached the Item and were lost on drag.
+   */
   _setupEffectSync(item, effect) {
-    const handler = async (doc, diff, options, userId) => {
+    const syncHandler = async (doc, _diff, _options, userId) => {
       if (doc.id !== effect.id) return;
       if (userId !== game.user.id) return;
 
@@ -845,15 +961,17 @@ export default class ABFActorSheet extends ActorSheetV1 {
         return;
       }
 
-      const obj = doc.toObject();
-      const { _id, _key, parent, ...clean } = obj;
-
-      await item.update({ 'system.effectData': clean });
-      await item.update({ 'system.active': !doc.disabled });
-
-      Hooks.off('updateActiveEffect', handler);
+      await item.fromActiveEffect(doc);
     };
 
-    Hooks.on('updateActiveEffect', handler);
+    Hooks.on('updateActiveEffect', syncHandler);
+
+    Hooks.once('closeActiveEffectConfig', async app => {
+      if (app?.document?.id !== effect.id) return;
+      Hooks.off('updateActiveEffect', syncHandler);
+
+      const current = this._getLinkedEffect(item) ?? effect;
+      if (current) await item.fromActiveEffect(current);
+    });
   }
 }

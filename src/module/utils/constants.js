@@ -44,7 +44,9 @@ export const Templates = {
         main: T('dialog/combat/defense-config/defense-config-dialog.hbs'),
         parts: {
           commonFields: T('dialog/combat/defense-config/parts/common-fields.hbs'),
-          multipleDefensesFields: T('dialog/combat/defense-config/parts/multiple-defenses-fields.hbs'),
+          multipleDefensesFields: T(
+            'dialog/combat/defense-config/parts/multiple-defenses-fields.hbs'
+          ),
           dodge: T('dialog/combat/defense-config/parts/dodge.hbs'),
           block: T('dialog/combat/defense-config/parts/block.hbs'),
           shield: T('dialog/combat/defense-config/parts/shield.hbs'),
@@ -60,7 +62,7 @@ export const Templates = {
       Cancel: T('dialog/parts/cancel-icon.hbs')
     },
     Config: {
-      ModifyDiceFormulas: T('dialog/config/modify-dice-formulas.hbs')
+      RolePermissions: T('dialog/config/role-permissions.hbs')
     },
     SpellShieldConfigDialog: T('dialog/spell-shield-config-dialog.hbs'),
     SpellAttackConfigDialog: T('dialog/spell-attack-config-dialog.hbs'),
@@ -69,7 +71,9 @@ export const Templates = {
     EntityPowerConfigDialog: T('dialog/entity-power-config-dialog.hbs'),
     InvokeEntityPowerDialog: T('dialog/invoke-entity-power-dialog.hbs'),
     AllActionsBreakdownDialog: T('dialog/all-actions-breakdown-dialog.hbs'),
-    ResistanceCheckFields: T('dialog/parts/resistance-check-fields.hbs')
+    AppliedExternalEffectFields: T('dialog/parts/applied-external-effect-fields.hbs'),
+    ActiveEffectStackFields: T('dialog/parts/active-effect-stack-fields.hbs'),
+    ExternalEffectAcceptResistDialog: T('dialog/external-effect-accept-resist-dialog.hbs')
   },
 
   CustomHotBar: T('custom-hotbar/custom-hotbar.hbs'),
@@ -78,6 +82,8 @@ export const Templates = {
     CombatResult: T('chat/combat-result.hbs'),
     AutoCombatResult: T('chat/auto-combat-result.hbs'),
     AttackData: T('chat/attack-data.hbs'),
+    ExternalEffect: T('chat/external-effect.hbs'),
+    ExternalEffectOutput: T('chat/external-effect-output.hbs'),
     MultiDefenseResult: T('chat/multi-defense-result.hbs'),
     AttackTargetsChips: T('chat/attack-targets-chips.hbs')
   },
@@ -245,14 +251,16 @@ export const Templates = {
       Main: T('actor/parts/effects/effects.hbs'),
       EffectsList: T('actor/parts/effects/parts/effects-list.hbs'),
       ExternalEffectsList: T('actor/parts/effects/parts/external-effects-list.hbs'),
-      CustomAttributes: T('actor/parts/effects/parts/custom-attributes.hbs'),
+      CustomAttributes: T('actor/parts/effects/parts/custom-attributes.hbs')
     },
 
     Settings: {
       Main: T('actor/parts/settings/settings.hbs'),
       TabVisibility: T('actor/parts/settings/parts/tabVisibility.hbs'),
       DiceSettings: T('actor/parts/settings/parts/diceSettings.hbs'),
-      AdvancedCharacteristics: T('actor/parts/settings/parts/advancedCharacteristics.hbs'),
+      AdvancedCharacteristics: T(
+        'actor/parts/settings/parts/advancedCharacteristics.hbs'
+      ),
       MassSettings: T('actor/parts/settings/parts/massSettings.hbs')
     }
   }
@@ -295,5 +303,6 @@ export const HandlebarsPartials = {
   'actor/parts/settings/parts/massSettings': Templates.Actor.Settings.MassSettings,
   'actor/parts/settings/parts/diceSettings': Templates.Actor.Settings.DiceSettings,
   'dialog/combat/mass-attack-bonus-fields': Templates.Dialog.Combat.MassAttackBonusFields,
-  'dialog/parts/resistance-check-fields': Templates.Dialog.ResistanceCheckFields
+  'dialog/parts/applied-external-effect-fields':
+    Templates.Dialog.AppliedExternalEffectFields
 };

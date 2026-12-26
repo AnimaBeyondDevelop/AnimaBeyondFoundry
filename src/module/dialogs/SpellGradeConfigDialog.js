@@ -1,9 +1,14 @@
 import { Templates } from '../utils/constants.js';
 import { ABFConfig } from '../ABFConfig.js';
 import {
-  resistanceCheckDialogData,
-  resistanceCheckFromFormData
-} from '../types/common/resistanceCheck.js';
+  appliedEffectDialogData,
+  ensureAppliedExternalEffect
+} from '../types/common/effectApplicationCheck.js';
+import {
+  activateAppliedExternalEffectListeners,
+  readAppliedEffectFromForm
+} from './utils/appliedExternalEffectUi.js';
+import { attachCopyPathMenu, resolveCopyPath } from '../actor/utils/copyDataPath.js';
 
 /**
  * Secondary editor for a single spell grade.
@@ -18,6 +23,8 @@ export class SpellGradeConfigDialog extends FormApplication {
     super({}, {});
     this.item = item;
     this.gradeKey = gradeKey;
+    const grade = item?.system?.grades?.[gradeKey] ?? {};
+    this.appliedEffect = ensureAppliedExternalEffect(grade.appliedEffect);
   }
 
   static get defaultOptions() {
@@ -25,7 +32,7 @@ export class SpellGradeConfigDialog extends FormApplication {
       id: 'abf-spell-grade-config',
       classes: ['animabf-dialog', 'spell-grade-config-dialog'],
       template: Templates.Dialog.SpellGradeConfigDialog,
-      width: 540,
+      width: 700,
       closeOnSubmit: true,
       submitOnChange: false,
       resizable: true
@@ -58,27 +65,33 @@ export class SpellGradeConfigDialog extends FormApplication {
       reducedArmor: Number(grade.reducedArmor?.value ?? 0) || 0,
       critBonus: Number(grade.critBonus?.value ?? 0) || 0,
       automaticCrit: !!grade.automaticCrit?.value,
-      ...resistanceCheckDialogData(grade.resistanceEffect, ABFConfig)
+      ...appliedEffectDialogData(this.appliedEffect, ABFConfig)
     };
   }
 
   activateListeners(html) {
     super.activateListeners(html);
+    attachCopyPathMenu(html, {
+      resolve: target => resolveCopyPath(target, { root: this.item, signal: 'class' })
+    });
     html.find('input[name="isArea"]').on('change', event => {
       html.find('.area-field').toggle(!!event.currentTarget.checked);
     });
 
-    const syncResistanceSelectionVisibility = () => {
-      const checked = html.find('.resistance-type-checkbox:checked').length;
-      html.find('.resistance-selection-field').toggle(checked > 1);
-    };
-    html.find('.resistance-type-checkbox').on('change', syncResistanceSelectionVisibility);
+    activateAppliedExternalEffectListeners(html, this, {
+      onAppliedEffectChanged: () => this.render(false)
+    });
   }
 
   async _updateObject(_event, formData) {
     const prefix = `system.grades.${this.gradeKey}`;
     const combatType = this.item?.system?.combatType?.value ?? '';
     const isArea = formData.isArea === 'on' || formData.isArea === true;
+    const appliedEffect = readAppliedEffectFromForm(formData, this, {
+      scalable: false
+    });
+    this.appliedEffect = appliedEffect;
+
     const update = {
       [`${prefix}.intRequired.value`]: Number(formData.intRequired ?? 0) || 0,
       [`${prefix}.zeon.value`]: Number(formData.zeon ?? 0) || 0,
@@ -86,10 +99,7 @@ export class SpellGradeConfigDialog extends FormApplication {
       [`${prefix}.description.value`]: String(formData.description ?? ''),
       [`${prefix}.isArea.value`]: isArea,
       [`${prefix}.area.value`]: formData.area ?? 0,
-      [`${prefix}.resistanceEffect`]: resistanceCheckFromFormData(formData, {
-        prefix: 'resistance',
-        scalable: false
-      })
+      [`${prefix}.appliedEffect`]: appliedEffect
     };
 
     if (combatType === 'attack') {

@@ -2,6 +2,7 @@ import { ABFItems } from './ABFItems';
 import { ITEM_CONFIGURATIONS } from '../actor/utils/prepareItems/constants';
 import { SpellGradeConfigDialog } from '../dialogs/SpellGradeConfigDialog.js';
 import { PsychicEffectConfigDialog } from '../dialogs/PsychicEffectConfigDialog.js';
+import { canUserToggleExternalEffect } from '../effects/externalEffectPermissions.js';
 
 const ItemSheetV1 = foundry.appv1?.sheets?.ItemSheet ?? ItemSheet;
 export default class ABFItemSheet extends ItemSheetV1 {
@@ -40,6 +41,8 @@ export default class ABFItemSheet extends ItemSheetV1 {
         return 815;
       case ABFItems.SUPERNATURAL_SHIELD:
         return 720;
+      case ABFItems.EXTERNAL_EFFECT:
+        return 700;
       default:
         return 900;
     }
@@ -61,6 +64,8 @@ export default class ABFItemSheet extends ItemSheetV1 {
         return 540;
       case ABFItems.SUPERNATURAL_SHIELD:
         return 180;
+      case ABFItems.EXTERNAL_EFFECT:
+        return 640;
       default:
         return 450;
     }
@@ -74,6 +79,16 @@ export default class ABFItemSheet extends ItemSheetV1 {
     sheet.system = sheet.item.system;
     sheet.config = CONFIG.config;
 
+    if (this.item?.type === ABFItems.EXTERNAL_EFFECT) {
+      const { ABFConfig } = await import('../ABFConfig.js');
+      const { appliedEffectDialogData, ensureAppliedExternalEffect } = await import(
+        '../types/common/effectApplicationCheck.js'
+      );
+      sheet.canToggleExternalEffect = canUserToggleExternalEffect();
+      this.appliedEffect = ensureAppliedExternalEffect(this.item.system);
+      Object.assign(sheet, appliedEffectDialogData(this.appliedEffect, ABFConfig));
+    }
+
     return sheet;
   }
 
@@ -86,6 +101,53 @@ export default class ABFItemSheet extends ItemSheetV1 {
     if (this.item?.type === ABFItems.PSYCHIC_POWER) {
       this._activatePsychicEffectContextMenu(html);
     }
+    if (this.item?.type === ABFItems.EXTERNAL_EFFECT) {
+      this._activateExternalEffectSheet(html);
+    }
+  }
+
+  _activateExternalEffectSheet(html) {
+    import('../dialogs/utils/appliedExternalEffectUi.js').then(
+      ({ activateAppliedExternalEffectListeners, readAppliedEffectFromForm }) => {
+        this.appliedEffect = this.appliedEffect ?? this.item.system;
+        activateAppliedExternalEffectListeners(html, this, {
+          onAppliedEffectChanged: async () => {
+            await this.item.update({
+              system: {
+                ...this.item.system,
+                ...this.appliedEffect
+              }
+            });
+            this.render(false);
+          }
+        });
+        this._readAppliedEffectFromForm = readAppliedEffectFromForm;
+      }
+    );
+  }
+
+  async _updateObject(event, formData) {
+    if (this.item?.type === ABFItems.EXTERNAL_EFFECT && this._readAppliedEffectFromForm) {
+      const expanded = foundry.utils.expandObject(formData);
+      const applied = this._readAppliedEffectFromForm(formData, this, {
+        scalable: false
+      });
+      // A user who may not toggle sends no checkbox (it is rendered disabled): keep the
+      // stored value. Otherwise the checkbox decides (unchecked arrives as `false`).
+      const storedActive = this.item.system.active !== false;
+      const rawActive = formData['system.active'];
+      const active =
+        rawActive === undefined || !canUserToggleExternalEffect()
+          ? storedActive
+          : rawActive === 'on' || rawActive === true;
+      expanded.system = {
+        ...(expanded.system ?? {}),
+        ...applied,
+        active
+      };
+      return this.item.update(expanded);
+    }
+    return super._updateObject(event, formData);
   }
 
   _activateSpellGradeContextMenu(html) {
@@ -225,7 +287,9 @@ export default class ABFItemSheet extends ItemSheetV1 {
 
     if (!effect) return super._render(force, options);
 
-    const syncHandler = async (doc, diff, hookOptions, userId) => {
+    // Keep syncing until the AE config closes (same pattern as world items).
+    // A one-shot hook missed later change key/value edits.
+    const syncHandler = async (doc, _diff, _hookOptions, userId) => {
       if (doc.id !== effect.id) return;
       if (userId !== game.user.id) return;
 
@@ -236,10 +300,20 @@ export default class ABFItemSheet extends ItemSheetV1 {
       }
 
       await this.item.fromActiveEffect(doc);
-      Hooks.off('updateActiveEffect', syncHandler);
     };
 
     Hooks.on('updateActiveEffect', syncHandler);
+
+    Hooks.once('closeActiveEffectConfig', async app => {
+      if (app?.document?.id !== effect.id) return;
+      Hooks.off('updateActiveEffect', syncHandler);
+      const current =
+        actor.effects.find(e => e.id === effect.id) ??
+        actor.effects.find(e => e.origin === this.item.uuid) ??
+        effect;
+      if (current) await this.item.fromActiveEffect(current);
+    });
+
     effect.sheet?.render(true);
   }
 }

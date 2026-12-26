@@ -3,6 +3,7 @@ import { Templates } from '../../module/utils/constants';
 import { updateAttackTargetsFlag } from '../updateAttackTargetsFlag.js';
 import { resolveTokenName } from '../tokenName.js';
 import { openModDialog } from '../../module/utils/dialogs/openSimpleInputDialog.js';
+import { applyOnHitEffectsFromAttack } from '../../module/effects/applyOnHitEffects.js';
 
 export default async function autoDefendPendingActionHandler(message, _html, ds) {
   try {
@@ -63,6 +64,12 @@ export default async function autoDefendPendingActionHandler(message, _html, ds)
       });
 
       entries.push(entryFromAuto(r, tok));
+
+      await applyOnHitEffectsFromAttack({
+        attackData,
+        combatResult: r.combatResult,
+        defenderActor: r.actor
+      });
     }
 
     if (!entries.length)

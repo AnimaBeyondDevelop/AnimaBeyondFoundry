@@ -19,7 +19,7 @@
             "value": false
           },
           "effects": {
-            "value": false
+            "value": true
           }
         }
       },
@@ -122,28 +122,74 @@
           },
           "allActionsPenalties": {
             "fatigue": {
-              "base": { "value": 0 },
-              "special": { "value": 0 },
-              "multiplier": { "value": 1 },
-              "final": { "value": 0 }
+              "base": {
+                "value": 0
+              },
+              "special": {
+                "value": 0
+              },
+              "multiplier": {
+                "value": 1
+              },
+              "final": {
+                "value": 0
+              }
             },
             "pain": {
-              "base": { "value": 0 },
-              "special": { "value": 0 },
-              "multiplier": { "value": 1 },
-              "final": { "value": 0 }
+              "base": {
+                "value": 0
+              },
+              "special": {
+                "value": 0
+              },
+              "multiplier": {
+                "value": 1
+              },
+              "final": {
+                "value": 0
+              }
             },
             "physicalDeficiency": {
-              "base": { "value": 0 },
-              "special": { "value": 0 },
-              "multiplier": { "value": 1 },
-              "final": { "value": 0 }
+              "base": {
+                "value": 0
+              },
+              "special": {
+                "value": 0
+              },
+              "multiplier": {
+                "value": 1
+              },
+              "final": {
+                "value": 0
+              }
             },
             "supernatural": {
-              "base": { "value": 0 },
-              "special": { "value": 0 },
-              "multiplier": { "value": 1 },
-              "final": { "value": 0 }
+              "base": {
+                "value": 0
+              },
+              "special": {
+                "value": 0
+              },
+              "multiplier": {
+                "value": 1
+              },
+              "final": {
+                "value": 0
+              }
+            },
+            "others": {
+              "base": {
+                "value": 0
+              },
+              "special": {
+                "value": 0
+              },
+              "multiplier": {
+                "value": 1
+              },
+              "final": {
+                "value": 0
+              }
             },
             "withstandPainMitigation": {
               "value": 0
@@ -931,6 +977,7 @@
       "technique",
       "weapon",
       "effect",
+      "externalEffect",
       "invocation",
       "entityPower"
     ],
@@ -1148,12 +1195,66 @@
           "automaticCrit": {
             "value": false
           },
-          "resistanceEffect": {
-            "value": 0,
-            "types": [],
-            "selection": "highest",
+          "appliedEffect": {
+            "effect": {
+              "icon": "icons/svg/aura.svg",
+              "disabled": false,
+              "changes": [],
+              "duration": {},
+              "transfer": false,
+              "flags": {}
+            },
+            "effectSourceUuid": null,
+            "output": "",
             "application": "onHit",
-            "allowComposure": false
+            "resist": {
+              "mode": "resistance",
+              "defenderCharacteristics": [],
+              "attackerCharacteristics": [],
+              "difficultySource": "fixed",
+              "difficultyValue": 0,
+              "types": [],
+              "selection": "highest",
+              "allowComposure": false,
+              "applyStatDifference": true,
+              "applyAttackDifferenceModifier": false
+            },
+            "duration": {
+              "mode": "indefinite",
+              "rounds": 0,
+              "amount": 1,
+              "per": 10
+            },
+            "scaledModifiers": [],
+            "scaledStacking": "keepHighest",
+            "failTierMode": "highest",
+            "resourceEffects": [],
+            "liberation": {
+              "mode": "none",
+              "interval": 1,
+              "condition": "",
+              "resist": {
+                "mode": "same",
+                "characteristic": "",
+                "resistanceType": "physical",
+                "difficultyValue": 0,
+                "allowComposure": false
+              }
+            },
+            "effects": [
+              {
+                "failBy": 0,
+                "effect": {
+                  "icon": "icons/svg/aura.svg",
+                  "disabled": false,
+                  "changes": [],
+                  "duration": {},
+                  "transfer": false,
+                  "flags": {}
+                },
+                "effectSourceUuid": null
+              }
+            ]
           }
         },
         "intermediate": {
@@ -1190,12 +1291,66 @@
           "automaticCrit": {
             "value": false
           },
-          "resistanceEffect": {
-            "value": 0,
-            "types": [],
-            "selection": "highest",
+          "appliedEffect": {
+            "effect": {
+              "icon": "icons/svg/aura.svg",
+              "disabled": false,
+              "changes": [],
+              "duration": {},
+              "transfer": false,
+              "flags": {}
+            },
+            "effectSourceUuid": null,
+            "output": "",
             "application": "onHit",
-            "allowComposure": false
+            "resist": {
+              "mode": "resistance",
+              "defenderCharacteristics": [],
+              "attackerCharacteristics": [],
+              "difficultySource": "fixed",
+              "difficultyValue": 0,
+              "types": [],
+              "selection": "highest",
+              "allowComposure": false,
+              "applyStatDifference": true,
+              "applyAttackDifferenceModifier": false
+            },
+            "duration": {
+              "mode": "indefinite",
+              "rounds": 0,
+              "amount": 1,
+              "per": 10
+            },
+            "scaledModifiers": [],
+            "scaledStacking": "keepHighest",
+            "failTierMode": "highest",
+            "resourceEffects": [],
+            "liberation": {
+              "mode": "none",
+              "interval": 1,
+              "condition": "",
+              "resist": {
+                "mode": "same",
+                "characteristic": "",
+                "resistanceType": "physical",
+                "difficultyValue": 0,
+                "allowComposure": false
+              }
+            },
+            "effects": [
+              {
+                "failBy": 0,
+                "effect": {
+                  "icon": "icons/svg/aura.svg",
+                  "disabled": false,
+                  "changes": [],
+                  "duration": {},
+                  "transfer": false,
+                  "flags": {}
+                },
+                "effectSourceUuid": null
+              }
+            ]
           }
         },
         "advanced": {
@@ -1232,12 +1387,66 @@
           "automaticCrit": {
             "value": false
           },
-          "resistanceEffect": {
-            "value": 0,
-            "types": [],
-            "selection": "highest",
+          "appliedEffect": {
+            "effect": {
+              "icon": "icons/svg/aura.svg",
+              "disabled": false,
+              "changes": [],
+              "duration": {},
+              "transfer": false,
+              "flags": {}
+            },
+            "effectSourceUuid": null,
+            "output": "",
             "application": "onHit",
-            "allowComposure": false
+            "resist": {
+              "mode": "resistance",
+              "defenderCharacteristics": [],
+              "attackerCharacteristics": [],
+              "difficultySource": "fixed",
+              "difficultyValue": 0,
+              "types": [],
+              "selection": "highest",
+              "allowComposure": false,
+              "applyStatDifference": true,
+              "applyAttackDifferenceModifier": false
+            },
+            "duration": {
+              "mode": "indefinite",
+              "rounds": 0,
+              "amount": 1,
+              "per": 10
+            },
+            "scaledModifiers": [],
+            "scaledStacking": "keepHighest",
+            "failTierMode": "highest",
+            "resourceEffects": [],
+            "liberation": {
+              "mode": "none",
+              "interval": 1,
+              "condition": "",
+              "resist": {
+                "mode": "same",
+                "characteristic": "",
+                "resistanceType": "physical",
+                "difficultyValue": 0,
+                "allowComposure": false
+              }
+            },
+            "effects": [
+              {
+                "failBy": 0,
+                "effect": {
+                  "icon": "icons/svg/aura.svg",
+                  "disabled": false,
+                  "changes": [],
+                  "duration": {},
+                  "transfer": false,
+                  "flags": {}
+                },
+                "effectSourceUuid": null
+              }
+            ]
           }
         },
         "arcane": {
@@ -1274,12 +1483,66 @@
           "automaticCrit": {
             "value": false
           },
-          "resistanceEffect": {
-            "value": 0,
-            "types": [],
-            "selection": "highest",
+          "appliedEffect": {
+            "effect": {
+              "icon": "icons/svg/aura.svg",
+              "disabled": false,
+              "changes": [],
+              "duration": {},
+              "transfer": false,
+              "flags": {}
+            },
+            "effectSourceUuid": null,
+            "output": "",
             "application": "onHit",
-            "allowComposure": false
+            "resist": {
+              "mode": "resistance",
+              "defenderCharacteristics": [],
+              "attackerCharacteristics": [],
+              "difficultySource": "fixed",
+              "difficultyValue": 0,
+              "types": [],
+              "selection": "highest",
+              "allowComposure": false,
+              "applyStatDifference": true,
+              "applyAttackDifferenceModifier": false
+            },
+            "duration": {
+              "mode": "indefinite",
+              "rounds": 0,
+              "amount": 1,
+              "per": 10
+            },
+            "scaledModifiers": [],
+            "scaledStacking": "keepHighest",
+            "failTierMode": "highest",
+            "resourceEffects": [],
+            "liberation": {
+              "mode": "none",
+              "interval": 1,
+              "condition": "",
+              "resist": {
+                "mode": "same",
+                "characteristic": "",
+                "resistanceType": "physical",
+                "difficultyValue": 0,
+                "allowComposure": false
+              }
+            },
+            "effects": [
+              {
+                "failBy": 0,
+                "effect": {
+                  "icon": "icons/svg/aura.svg",
+                  "disabled": false,
+                  "changes": [],
+                  "duration": {},
+                  "transfer": false,
+                  "flags": {}
+                },
+                "effectSourceUuid": null
+              }
+            ]
           }
         }
       }
@@ -1323,12 +1586,66 @@
           "affectsInmaterial": {
             "value": false
           },
-          "resistanceEffect": {
-            "value": 0,
-            "types": [],
-            "selection": "highest",
+          "appliedEffect": {
+            "effect": {
+              "icon": "icons/svg/aura.svg",
+              "disabled": false,
+              "changes": [],
+              "duration": {},
+              "transfer": false,
+              "flags": {}
+            },
+            "effectSourceUuid": null,
+            "output": "",
             "application": "onHit",
-            "allowComposure": false
+            "resist": {
+              "mode": "resistance",
+              "defenderCharacteristics": [],
+              "attackerCharacteristics": [],
+              "difficultySource": "fixed",
+              "difficultyValue": 0,
+              "types": [],
+              "selection": "highest",
+              "allowComposure": false,
+              "applyStatDifference": true,
+              "applyAttackDifferenceModifier": false
+            },
+            "duration": {
+              "mode": "indefinite",
+              "rounds": 0,
+              "amount": 1,
+              "per": 10
+            },
+            "scaledModifiers": [],
+            "scaledStacking": "keepHighest",
+            "failTierMode": "highest",
+            "resourceEffects": [],
+            "liberation": {
+              "mode": "none",
+              "interval": 1,
+              "condition": "",
+              "resist": {
+                "mode": "same",
+                "characteristic": "",
+                "resistanceType": "physical",
+                "difficultyValue": 0,
+                "allowComposure": false
+              }
+            },
+            "effects": [
+              {
+                "failBy": 0,
+                "effect": {
+                  "icon": "icons/svg/aura.svg",
+                  "disabled": false,
+                  "changes": [],
+                  "duration": {},
+                  "transfer": false,
+                  "flags": {}
+                },
+                "effectSourceUuid": null
+              }
+            ]
           }
         },
         "40": {
@@ -1354,12 +1671,66 @@
           "affectsInmaterial": {
             "value": false
           },
-          "resistanceEffect": {
-            "value": 0,
-            "types": [],
-            "selection": "highest",
+          "appliedEffect": {
+            "effect": {
+              "icon": "icons/svg/aura.svg",
+              "disabled": false,
+              "changes": [],
+              "duration": {},
+              "transfer": false,
+              "flags": {}
+            },
+            "effectSourceUuid": null,
+            "output": "",
             "application": "onHit",
-            "allowComposure": false
+            "resist": {
+              "mode": "resistance",
+              "defenderCharacteristics": [],
+              "attackerCharacteristics": [],
+              "difficultySource": "fixed",
+              "difficultyValue": 0,
+              "types": [],
+              "selection": "highest",
+              "allowComposure": false,
+              "applyStatDifference": true,
+              "applyAttackDifferenceModifier": false
+            },
+            "duration": {
+              "mode": "indefinite",
+              "rounds": 0,
+              "amount": 1,
+              "per": 10
+            },
+            "scaledModifiers": [],
+            "scaledStacking": "keepHighest",
+            "failTierMode": "highest",
+            "resourceEffects": [],
+            "liberation": {
+              "mode": "none",
+              "interval": 1,
+              "condition": "",
+              "resist": {
+                "mode": "same",
+                "characteristic": "",
+                "resistanceType": "physical",
+                "difficultyValue": 0,
+                "allowComposure": false
+              }
+            },
+            "effects": [
+              {
+                "failBy": 0,
+                "effect": {
+                  "icon": "icons/svg/aura.svg",
+                  "disabled": false,
+                  "changes": [],
+                  "duration": {},
+                  "transfer": false,
+                  "flags": {}
+                },
+                "effectSourceUuid": null
+              }
+            ]
           }
         },
         "80": {
@@ -1385,12 +1756,66 @@
           "affectsInmaterial": {
             "value": false
           },
-          "resistanceEffect": {
-            "value": 0,
-            "types": [],
-            "selection": "highest",
+          "appliedEffect": {
+            "effect": {
+              "icon": "icons/svg/aura.svg",
+              "disabled": false,
+              "changes": [],
+              "duration": {},
+              "transfer": false,
+              "flags": {}
+            },
+            "effectSourceUuid": null,
+            "output": "",
             "application": "onHit",
-            "allowComposure": false
+            "resist": {
+              "mode": "resistance",
+              "defenderCharacteristics": [],
+              "attackerCharacteristics": [],
+              "difficultySource": "fixed",
+              "difficultyValue": 0,
+              "types": [],
+              "selection": "highest",
+              "allowComposure": false,
+              "applyStatDifference": true,
+              "applyAttackDifferenceModifier": false
+            },
+            "duration": {
+              "mode": "indefinite",
+              "rounds": 0,
+              "amount": 1,
+              "per": 10
+            },
+            "scaledModifiers": [],
+            "scaledStacking": "keepHighest",
+            "failTierMode": "highest",
+            "resourceEffects": [],
+            "liberation": {
+              "mode": "none",
+              "interval": 1,
+              "condition": "",
+              "resist": {
+                "mode": "same",
+                "characteristic": "",
+                "resistanceType": "physical",
+                "difficultyValue": 0,
+                "allowComposure": false
+              }
+            },
+            "effects": [
+              {
+                "failBy": 0,
+                "effect": {
+                  "icon": "icons/svg/aura.svg",
+                  "disabled": false,
+                  "changes": [],
+                  "duration": {},
+                  "transfer": false,
+                  "flags": {}
+                },
+                "effectSourceUuid": null
+              }
+            ]
           }
         },
         "120": {
@@ -1416,12 +1841,66 @@
           "affectsInmaterial": {
             "value": false
           },
-          "resistanceEffect": {
-            "value": 0,
-            "types": [],
-            "selection": "highest",
+          "appliedEffect": {
+            "effect": {
+              "icon": "icons/svg/aura.svg",
+              "disabled": false,
+              "changes": [],
+              "duration": {},
+              "transfer": false,
+              "flags": {}
+            },
+            "effectSourceUuid": null,
+            "output": "",
             "application": "onHit",
-            "allowComposure": false
+            "resist": {
+              "mode": "resistance",
+              "defenderCharacteristics": [],
+              "attackerCharacteristics": [],
+              "difficultySource": "fixed",
+              "difficultyValue": 0,
+              "types": [],
+              "selection": "highest",
+              "allowComposure": false,
+              "applyStatDifference": true,
+              "applyAttackDifferenceModifier": false
+            },
+            "duration": {
+              "mode": "indefinite",
+              "rounds": 0,
+              "amount": 1,
+              "per": 10
+            },
+            "scaledModifiers": [],
+            "scaledStacking": "keepHighest",
+            "failTierMode": "highest",
+            "resourceEffects": [],
+            "liberation": {
+              "mode": "none",
+              "interval": 1,
+              "condition": "",
+              "resist": {
+                "mode": "same",
+                "characteristic": "",
+                "resistanceType": "physical",
+                "difficultyValue": 0,
+                "allowComposure": false
+              }
+            },
+            "effects": [
+              {
+                "failBy": 0,
+                "effect": {
+                  "icon": "icons/svg/aura.svg",
+                  "disabled": false,
+                  "changes": [],
+                  "duration": {},
+                  "transfer": false,
+                  "flags": {}
+                },
+                "effectSourceUuid": null
+              }
+            ]
           }
         },
         "140": {
@@ -1447,12 +1926,66 @@
           "affectsInmaterial": {
             "value": false
           },
-          "resistanceEffect": {
-            "value": 0,
-            "types": [],
-            "selection": "highest",
+          "appliedEffect": {
+            "effect": {
+              "icon": "icons/svg/aura.svg",
+              "disabled": false,
+              "changes": [],
+              "duration": {},
+              "transfer": false,
+              "flags": {}
+            },
+            "effectSourceUuid": null,
+            "output": "",
             "application": "onHit",
-            "allowComposure": false
+            "resist": {
+              "mode": "resistance",
+              "defenderCharacteristics": [],
+              "attackerCharacteristics": [],
+              "difficultySource": "fixed",
+              "difficultyValue": 0,
+              "types": [],
+              "selection": "highest",
+              "allowComposure": false,
+              "applyStatDifference": true,
+              "applyAttackDifferenceModifier": false
+            },
+            "duration": {
+              "mode": "indefinite",
+              "rounds": 0,
+              "amount": 1,
+              "per": 10
+            },
+            "scaledModifiers": [],
+            "scaledStacking": "keepHighest",
+            "failTierMode": "highest",
+            "resourceEffects": [],
+            "liberation": {
+              "mode": "none",
+              "interval": 1,
+              "condition": "",
+              "resist": {
+                "mode": "same",
+                "characteristic": "",
+                "resistanceType": "physical",
+                "difficultyValue": 0,
+                "allowComposure": false
+              }
+            },
+            "effects": [
+              {
+                "failBy": 0,
+                "effect": {
+                  "icon": "icons/svg/aura.svg",
+                  "disabled": false,
+                  "changes": [],
+                  "duration": {},
+                  "transfer": false,
+                  "flags": {}
+                },
+                "effectSourceUuid": null
+              }
+            ]
           }
         },
         "180": {
@@ -1478,12 +2011,66 @@
           "affectsInmaterial": {
             "value": false
           },
-          "resistanceEffect": {
-            "value": 0,
-            "types": [],
-            "selection": "highest",
+          "appliedEffect": {
+            "effect": {
+              "icon": "icons/svg/aura.svg",
+              "disabled": false,
+              "changes": [],
+              "duration": {},
+              "transfer": false,
+              "flags": {}
+            },
+            "effectSourceUuid": null,
+            "output": "",
             "application": "onHit",
-            "allowComposure": false
+            "resist": {
+              "mode": "resistance",
+              "defenderCharacteristics": [],
+              "attackerCharacteristics": [],
+              "difficultySource": "fixed",
+              "difficultyValue": 0,
+              "types": [],
+              "selection": "highest",
+              "allowComposure": false,
+              "applyStatDifference": true,
+              "applyAttackDifferenceModifier": false
+            },
+            "duration": {
+              "mode": "indefinite",
+              "rounds": 0,
+              "amount": 1,
+              "per": 10
+            },
+            "scaledModifiers": [],
+            "scaledStacking": "keepHighest",
+            "failTierMode": "highest",
+            "resourceEffects": [],
+            "liberation": {
+              "mode": "none",
+              "interval": 1,
+              "condition": "",
+              "resist": {
+                "mode": "same",
+                "characteristic": "",
+                "resistanceType": "physical",
+                "difficultyValue": 0,
+                "allowComposure": false
+              }
+            },
+            "effects": [
+              {
+                "failBy": 0,
+                "effect": {
+                  "icon": "icons/svg/aura.svg",
+                  "disabled": false,
+                  "changes": [],
+                  "duration": {},
+                  "transfer": false,
+                  "flags": {}
+                },
+                "effectSourceUuid": null
+              }
+            ]
           }
         },
         "240": {
@@ -1509,12 +2096,66 @@
           "affectsInmaterial": {
             "value": false
           },
-          "resistanceEffect": {
-            "value": 0,
-            "types": [],
-            "selection": "highest",
+          "appliedEffect": {
+            "effect": {
+              "icon": "icons/svg/aura.svg",
+              "disabled": false,
+              "changes": [],
+              "duration": {},
+              "transfer": false,
+              "flags": {}
+            },
+            "effectSourceUuid": null,
+            "output": "",
             "application": "onHit",
-            "allowComposure": false
+            "resist": {
+              "mode": "resistance",
+              "defenderCharacteristics": [],
+              "attackerCharacteristics": [],
+              "difficultySource": "fixed",
+              "difficultyValue": 0,
+              "types": [],
+              "selection": "highest",
+              "allowComposure": false,
+              "applyStatDifference": true,
+              "applyAttackDifferenceModifier": false
+            },
+            "duration": {
+              "mode": "indefinite",
+              "rounds": 0,
+              "amount": 1,
+              "per": 10
+            },
+            "scaledModifiers": [],
+            "scaledStacking": "keepHighest",
+            "failTierMode": "highest",
+            "resourceEffects": [],
+            "liberation": {
+              "mode": "none",
+              "interval": 1,
+              "condition": "",
+              "resist": {
+                "mode": "same",
+                "characteristic": "",
+                "resistanceType": "physical",
+                "difficultyValue": 0,
+                "allowComposure": false
+              }
+            },
+            "effects": [
+              {
+                "failBy": 0,
+                "effect": {
+                  "icon": "icons/svg/aura.svg",
+                  "disabled": false,
+                  "changes": [],
+                  "duration": {},
+                  "transfer": false,
+                  "flags": {}
+                },
+                "effectSourceUuid": null
+              }
+            ]
           }
         },
         "280": {
@@ -1540,12 +2181,66 @@
           "affectsInmaterial": {
             "value": false
           },
-          "resistanceEffect": {
-            "value": 0,
-            "types": [],
-            "selection": "highest",
+          "appliedEffect": {
+            "effect": {
+              "icon": "icons/svg/aura.svg",
+              "disabled": false,
+              "changes": [],
+              "duration": {},
+              "transfer": false,
+              "flags": {}
+            },
+            "effectSourceUuid": null,
+            "output": "",
             "application": "onHit",
-            "allowComposure": false
+            "resist": {
+              "mode": "resistance",
+              "defenderCharacteristics": [],
+              "attackerCharacteristics": [],
+              "difficultySource": "fixed",
+              "difficultyValue": 0,
+              "types": [],
+              "selection": "highest",
+              "allowComposure": false,
+              "applyStatDifference": true,
+              "applyAttackDifferenceModifier": false
+            },
+            "duration": {
+              "mode": "indefinite",
+              "rounds": 0,
+              "amount": 1,
+              "per": 10
+            },
+            "scaledModifiers": [],
+            "scaledStacking": "keepHighest",
+            "failTierMode": "highest",
+            "resourceEffects": [],
+            "liberation": {
+              "mode": "none",
+              "interval": 1,
+              "condition": "",
+              "resist": {
+                "mode": "same",
+                "characteristic": "",
+                "resistanceType": "physical",
+                "difficultyValue": 0,
+                "allowComposure": false
+              }
+            },
+            "effects": [
+              {
+                "failBy": 0,
+                "effect": {
+                  "icon": "icons/svg/aura.svg",
+                  "disabled": false,
+                  "changes": [],
+                  "duration": {},
+                  "transfer": false,
+                  "flags": {}
+                },
+                "effectSourceUuid": null
+              }
+            ]
           }
         },
         "320": {
@@ -1571,12 +2266,66 @@
           "affectsInmaterial": {
             "value": false
           },
-          "resistanceEffect": {
-            "value": 0,
-            "types": [],
-            "selection": "highest",
+          "appliedEffect": {
+            "effect": {
+              "icon": "icons/svg/aura.svg",
+              "disabled": false,
+              "changes": [],
+              "duration": {},
+              "transfer": false,
+              "flags": {}
+            },
+            "effectSourceUuid": null,
+            "output": "",
             "application": "onHit",
-            "allowComposure": false
+            "resist": {
+              "mode": "resistance",
+              "defenderCharacteristics": [],
+              "attackerCharacteristics": [],
+              "difficultySource": "fixed",
+              "difficultyValue": 0,
+              "types": [],
+              "selection": "highest",
+              "allowComposure": false,
+              "applyStatDifference": true,
+              "applyAttackDifferenceModifier": false
+            },
+            "duration": {
+              "mode": "indefinite",
+              "rounds": 0,
+              "amount": 1,
+              "per": 10
+            },
+            "scaledModifiers": [],
+            "scaledStacking": "keepHighest",
+            "failTierMode": "highest",
+            "resourceEffects": [],
+            "liberation": {
+              "mode": "none",
+              "interval": 1,
+              "condition": "",
+              "resist": {
+                "mode": "same",
+                "characteristic": "",
+                "resistanceType": "physical",
+                "difficultyValue": 0,
+                "allowComposure": false
+              }
+            },
+            "effects": [
+              {
+                "failBy": 0,
+                "effect": {
+                  "icon": "icons/svg/aura.svg",
+                  "disabled": false,
+                  "changes": [],
+                  "duration": {},
+                  "transfer": false,
+                  "flags": {}
+                },
+                "effectSourceUuid": null
+              }
+            ]
           }
         },
         "440": {
@@ -1602,12 +2351,66 @@
           "affectsInmaterial": {
             "value": false
           },
-          "resistanceEffect": {
-            "value": 0,
-            "types": [],
-            "selection": "highest",
+          "appliedEffect": {
+            "effect": {
+              "icon": "icons/svg/aura.svg",
+              "disabled": false,
+              "changes": [],
+              "duration": {},
+              "transfer": false,
+              "flags": {}
+            },
+            "effectSourceUuid": null,
+            "output": "",
             "application": "onHit",
-            "allowComposure": false
+            "resist": {
+              "mode": "resistance",
+              "defenderCharacteristics": [],
+              "attackerCharacteristics": [],
+              "difficultySource": "fixed",
+              "difficultyValue": 0,
+              "types": [],
+              "selection": "highest",
+              "allowComposure": false,
+              "applyStatDifference": true,
+              "applyAttackDifferenceModifier": false
+            },
+            "duration": {
+              "mode": "indefinite",
+              "rounds": 0,
+              "amount": 1,
+              "per": 10
+            },
+            "scaledModifiers": [],
+            "scaledStacking": "keepHighest",
+            "failTierMode": "highest",
+            "resourceEffects": [],
+            "liberation": {
+              "mode": "none",
+              "interval": 1,
+              "condition": "",
+              "resist": {
+                "mode": "same",
+                "characteristic": "",
+                "resistanceType": "physical",
+                "difficultyValue": 0,
+                "allowComposure": false
+              }
+            },
+            "effects": [
+              {
+                "failBy": 0,
+                "effect": {
+                  "icon": "icons/svg/aura.svg",
+                  "disabled": false,
+                  "changes": [],
+                  "duration": {},
+                  "transfer": false,
+                  "flags": {}
+                },
+                "effectSourceUuid": null
+              }
+            ]
           }
         }
       },
@@ -1859,13 +2662,81 @@
       "abilityFormula": ""
     },
     "effect": {
-      "active": {
-        "value": true
-      },
+      "active": false,
       "category": {
         "value": "generic"
       },
-      "modifiers": []
+      "modifiers": [],
+      "effectData": {
+        "icon": "icons/svg/aura.svg",
+        "disabled": true,
+        "changes": [],
+        "duration": {},
+        "transfer": false,
+        "flags": {}
+      }
+    },
+    "externalEffect": {
+      "active": true,
+      "effect": {
+        "icon": "icons/svg/aura.svg",
+        "disabled": false,
+        "changes": [],
+        "duration": {},
+        "transfer": false,
+        "flags": {}
+      },
+      "effectSourceUuid": null,
+      "output": "",
+      "application": "onHit",
+      "resist": {
+        "mode": "resistance",
+        "defenderCharacteristics": [],
+        "attackerCharacteristics": [],
+        "difficultySource": "fixed",
+        "difficultyValue": 0,
+        "types": [],
+        "selection": "highest",
+        "allowComposure": false,
+        "applyStatDifference": true,
+        "applyAttackDifferenceModifier": false
+      },
+      "duration": {
+        "mode": "indefinite",
+        "rounds": 0,
+        "amount": 1,
+        "per": 10
+      },
+      "scaledModifiers": [],
+      "scaledStacking": "keepHighest",
+      "failTierMode": "highest",
+      "resourceEffects": [],
+      "liberation": {
+        "mode": "none",
+        "interval": 1,
+        "condition": "",
+        "resist": {
+          "mode": "same",
+          "characteristic": "",
+          "resistanceType": "physical",
+          "difficultyValue": 0,
+          "allowComposure": false
+        }
+      },
+      "effects": [
+        {
+          "failBy": 0,
+          "effect": {
+            "icon": "icons/svg/aura.svg",
+            "disabled": false,
+            "changes": [],
+            "duration": {},
+            "transfer": false,
+            "flags": {}
+          },
+          "effectSourceUuid": null
+        }
+      ]
     },
     "invocation": {
       "pact": {
@@ -1901,28 +2772,32 @@
         "value": 0,
         "scale": {
           "amount": 0,
-          "per": 10
+          "per": 10,
+          "max": null
         }
       },
       "defenseAbility": {
         "value": 0,
         "scale": {
           "amount": 0,
-          "per": 10
+          "per": 10,
+          "max": null
         }
       },
       "damage": {
         "value": 0,
         "scale": {
           "amount": 0,
-          "per": 10
+          "per": 10,
+          "max": null
         }
       },
       "area": {
         "value": 0,
         "scale": {
           "amount": 0,
-          "per": 10
+          "per": 10,
+          "max": null
         }
       },
       "isArea": {
@@ -1932,7 +2807,8 @@
         "value": 0,
         "scale": {
           "amount": 0,
-          "per": 10
+          "per": 10,
+          "max": null
         }
       },
       "critic": {
@@ -1942,7 +2818,8 @@
         "value": 0,
         "scale": {
           "amount": 0,
-          "per": 10
+          "per": 10,
+          "max": null
         }
       },
       "ignoreArmor": {
@@ -1952,22 +2829,78 @@
         "value": 0,
         "scale": {
           "amount": 0,
-          "per": 10
+          "per": 10,
+          "max": null
         }
       },
       "automaticCrit": {
         "value": false
       },
-      "resistance": {
-        "value": 0,
-        "scale": {
-          "amount": 0,
+      "appliedEffect": {
+        "effect": {
+          "icon": "icons/svg/aura.svg",
+          "disabled": false,
+          "changes": [],
+          "duration": {},
+          "transfer": false,
+          "flags": {}
+        },
+        "effectSourceUuid": null,
+        "output": "",
+        "application": "onHit",
+        "resist": {
+          "mode": "resistance",
+          "defenderCharacteristics": [],
+          "attackerCharacteristics": [],
+          "difficultySource": "fixed",
+          "difficultyValue": 0,
+          "scale": {
+            "amount": 0,
+            "per": 10,
+            "max": null
+          },
+          "types": [],
+          "selection": "highest",
+          "allowComposure": false,
+          "applyStatDifference": true,
+          "applyAttackDifferenceModifier": false
+        },
+        "duration": {
+          "mode": "indefinite",
+          "rounds": 0,
+          "amount": 1,
           "per": 10
         },
-        "types": [],
-        "selection": "highest",
-        "application": "onHit",
-        "allowComposure": false
+        "scaledModifiers": [],
+        "scaledStacking": "keepHighest",
+        "failTierMode": "highest",
+        "resourceEffects": [],
+        "liberation": {
+          "mode": "none",
+          "interval": 1,
+          "condition": "",
+          "resist": {
+            "mode": "same",
+            "characteristic": "",
+            "resistanceType": "physical",
+            "difficultyValue": 0,
+            "allowComposure": false
+          }
+        },
+        "effects": [
+          {
+            "failBy": 0,
+            "effect": {
+              "icon": "icons/svg/aura.svg",
+              "disabled": false,
+              "changes": [],
+              "duration": {},
+              "transfer": false,
+              "flags": {}
+            },
+            "effectSourceUuid": null
+          }
+        ]
       },
       "description": {
         "value": ""

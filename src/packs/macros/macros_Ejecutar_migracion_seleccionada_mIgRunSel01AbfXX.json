@@ -1,0 +1,31 @@
+{
+  "name": "Ejecutar migración seleccionada",
+  "type": "script",
+  "command": "(async () => {\n  if (!game.user?.isGM) {\n    return ui.notifications.error(\n      game.i18n.localize('dialogs.migrations.gmOnly') ||\n        'Solo el GM puede ejecutar migraciones.'\n    );\n  }\n\n  const api = game.animabf?.migrations;\n  if (!api?.promptSelectAndRun) {\n    return ui.notifications.error(\n      '[ABF] API de migraciones no disponible. ¿System actualizado y world recargado?'\n    );\n  }\n\n  await api.promptSelectAndRun();\n})();",
+  "img": "icons/svg/upgrade.svg",
+  "author": "animabf",
+  "scope": "global",
+  "folder": null,
+  "flags": {
+    "animabf": {
+      "systemMacro": "runSelectedMigration"
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.345",
+    "systemId": "animabf",
+    "systemVersion": "2.2.3",
+    "createdTime": 1774200000000,
+    "modifiedTime": 1774200000000,
+    "lastModifiedBy": "animabf"
+  },
+  "_id": "mIgRunSel01AbfXX",
+  "sort": 100000,
+  "ownership": {
+    "default": 3
+  },
+  "_key": "!macros!mIgRunSel01AbfXX"
+}

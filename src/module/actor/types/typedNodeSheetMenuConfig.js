@@ -1,5 +1,6 @@
 import { deleteCustomAttribute } from '../utils/buttonCallbacks/customAttributes.js';
 import { deleteSecondarySpecialSkill } from '../utils/buttonCallbacks/secondarySpecialSkills.js';
+import { canUserModifyCustomAttributeAtPath } from '../utils/customAttributeLock.js';
 
 /**
  * Dev-only registry: typed node paths that may show "Delete" in the actor sheet
@@ -57,5 +58,6 @@ export function resolveTypedNodeDeletableConfig(systemPath, typedNode = null) {
  */
 export function isTypedNodeDeletable(actor, systemPath) {
   const typedNode = actor?.typedNodes?.get(systemPath) ?? null;
-  return resolveTypedNodeDeletableConfig(systemPath, typedNode) != null;
+  if (resolveTypedNodeDeletableConfig(systemPath, typedNode) == null) return false;
+  return canUserModifyCustomAttributeAtPath(actor, systemPath, game.user);
 }

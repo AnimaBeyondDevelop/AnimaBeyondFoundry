@@ -1,4 +1,6 @@
 import ModifyDicePermissionsConfig from '../module/dialogs/ModifyDicePermissionsConfig';
+import ToggleExternalEffectPermissionsConfig from '../module/dialogs/ToggleExternalEffectPermissionsConfig';
+import { TickPhases } from '../module/effects/tickPhase.js';
 export { ABFSettingsKeys } from './settingKeys.js';
 import { ABFSettingsKeys } from './settingKeys.js';
 
@@ -165,5 +167,51 @@ export const registerSettings = systemId => {
     icon: 'fas fa-dice',
     type: ModifyDicePermissionsConfig,
     restricted: true
+  });
+
+  game.settings.register(systemId, ABFSettingsKeys.TOGGLE_EXTERNAL_EFFECT_PERMISSION, {
+    name: 'toggleExternalEffectPermission',
+    scope: 'world',
+    config: false,
+    type: Object,
+    default: {
+      [CONST.USER_ROLES.PLAYER]: false,
+      [CONST.USER_ROLES.TRUSTED]: false,
+      [CONST.USER_ROLES.ASSISTANT]: true,
+      [CONST.USER_ROLES.GAMEMASTER]: true
+    }
+  });
+
+  game.settings.registerMenu(systemId, 'toggleExternalEffectPermissionMenu', {
+    name: 'anima.permissions.toggleExternalEffect.title',
+    label: 'anima.permissions.toggleExternalEffect.title',
+    hint: 'anima.permissions.toggleExternalEffect.hint',
+    icon: 'fas fa-toggle-on',
+    type: ToggleExternalEffectPermissionsConfig,
+    restricted: true
+  });
+
+  game.settings.register(systemId, ABFSettingsKeys.EXTERNAL_EFFECT_PROMPT_ENABLED, {
+    name: 'anima.ui.systemSettings.externalEffectPrompt.title',
+    hint: 'anima.ui.systemSettings.externalEffectPrompt.hint.title',
+    scope: 'world',
+    config: true,
+    default: true,
+    type: Boolean
+  });
+
+  game.settings.register(systemId, ABFSettingsKeys.EXTERNAL_EFFECT_TICK_PHASE, {
+    name: 'anima.ui.systemSettings.externalEffectTickPhase.title',
+    hint: 'anima.ui.systemSettings.externalEffectTickPhase.hint.title',
+    scope: 'world',
+    config: true,
+    default: TickPhases.ROUND_START,
+    type: String,
+    choices: {
+      [TickPhases.ROUND_START]: 'anima.ui.externalEffect.tickPhase.roundStart',
+      [TickPhases.TURN_START]: 'anima.ui.externalEffect.tickPhase.turnStart',
+      [TickPhases.TURN_END]: 'anima.ui.externalEffect.tickPhase.turnEnd',
+      [TickPhases.ROUND_END]: 'anima.ui.externalEffect.tickPhase.roundEnd'
+    }
   });
 };

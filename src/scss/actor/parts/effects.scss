@@ -57,6 +57,19 @@
       margin: 0;
     }
 
+    .custom-attribute-lock {
+      flex-shrink: 0;
+      opacity: 0.6;
+      font-size: 11px;
+    }
+
+    .custom-attribute-locked {
+      width: auto;
+      cursor: pointer;
+      margin: 0;
+      flex-shrink: 0;
+    }
+
     .custom-attribute-no-type {
       flex-shrink: 0;
       color: rgba(255, 255, 255, 0.3);

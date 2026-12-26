@@ -2,6 +2,7 @@ import { autoRollDefenseAgainstAttack } from '../../module/combat/autoRollDefens
 import { Templates } from '../../module/utils/constants';
 import { updateAttackTargetsFlag } from '../../utils/updateAttackTargetsFlag.js';
 import { openModDialog } from '../../module/utils/dialogs/openSimpleInputDialog.js';
+import { applyOnHitEffectsFromAttack } from '../../module/effects/applyOnHitEffects.js';
 
 export default async function autoDefendActionHandler(message, _html, ds) {
   try {
@@ -53,6 +54,12 @@ export default async function autoDefendActionHandler(message, _html, ds) {
       }
 
       entries.push(entryFromAuto(r, tok));
+
+      await applyOnHitEffectsFromAttack({
+        attackData,
+        combatResult: r.combatResult,
+        defenderActor: r.actor
+      });
     }
 
     // Consolidated result message (speaker: token + alias = token name)

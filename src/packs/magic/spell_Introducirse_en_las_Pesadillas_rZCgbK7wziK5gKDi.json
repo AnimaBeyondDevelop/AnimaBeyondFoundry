@@ -52,9 +52,63 @@
         "description": {
           "value": "RM o RP 140 / 10 metros de distancia."
         },
-        "resistanceEffect": {
-          "value": 140,
-          "type": "magic"
+        "appliedEffect": {
+          "effect": {
+            "icon": "icons/svg/aura.svg",
+            "disabled": false,
+            "changes": [],
+            "duration": {},
+            "transfer": false,
+            "flags": {}
+          },
+          "effectSourceUuid": null,
+          "effects": [
+            {
+              "failBy": 0,
+              "effect": {
+                "icon": "icons/svg/aura.svg",
+                "disabled": false,
+                "changes": [],
+                "duration": {},
+                "transfer": false,
+                "flags": {}
+              },
+              "effectSourceUuid": null
+            }
+          ],
+          "application": "onHit",
+          "resist": {
+            "mode": "resistance",
+            "defenderCharacteristics": [],
+            "attackerCharacteristics": [],
+            "difficultySource": "fixed",
+            "difficultyValue": 140,
+            "types": [
+              "magic"
+            ],
+            "selection": "highest",
+            "allowComposure": false
+          },
+          "duration": {
+            "mode": "fixed",
+            "rounds": 0,
+            "amount": 1,
+            "per": 10
+          },
+          "scaledModifiers": [],
+          "resourceEffects": [],
+          "liberation": {
+            "mode": "none",
+            "interval": 1,
+            "condition": "",
+            "resist": {
+              "mode": "resistance",
+              "characteristic": "",
+              "resistanceType": "physical",
+              "difficultyValue": 0,
+              "allowComposure": false
+            }
+          }
         }
       },
       "intermediate": {
@@ -73,9 +127,63 @@
         "description": {
           "value": "RM o RP 160 / 80 metros de distancia."
         },
-        "resistanceEffect": {
-          "value": 160,
-          "type": "magic"
+        "appliedEffect": {
+          "effect": {
+            "icon": "icons/svg/aura.svg",
+            "disabled": false,
+            "changes": [],
+            "duration": {},
+            "transfer": false,
+            "flags": {}
+          },
+          "effectSourceUuid": null,
+          "effects": [
+            {
+              "failBy": 0,
+              "effect": {
+                "icon": "icons/svg/aura.svg",
+                "disabled": false,
+                "changes": [],
+                "duration": {},
+                "transfer": false,
+                "flags": {}
+              },
+              "effectSourceUuid": null
+            }
+          ],
+          "application": "onHit",
+          "resist": {
+            "mode": "resistance",
+            "defenderCharacteristics": [],
+            "attackerCharacteristics": [],
+            "difficultySource": "fixed",
+            "difficultyValue": 160,
+            "types": [
+              "magic"
+            ],
+            "selection": "highest",
+            "allowComposure": false
+          },
+          "duration": {
+            "mode": "fixed",
+            "rounds": 0,
+            "amount": 1,
+            "per": 10
+          },
+          "scaledModifiers": [],
+          "resourceEffects": [],
+          "liberation": {
+            "mode": "none",
+            "interval": 1,
+            "condition": "",
+            "resist": {
+              "mode": "resistance",
+              "characteristic": "",
+              "resistanceType": "physical",
+              "difficultyValue": 0,
+              "allowComposure": false
+            }
+          }
         }
       },
       "advanced": {
@@ -94,9 +202,63 @@
         "description": {
           "value": "RM o RP 200 / 140 metros de distancia."
         },
-        "resistanceEffect": {
-          "value": 200,
-          "type": "magic"
+        "appliedEffect": {
+          "effect": {
+            "icon": "icons/svg/aura.svg",
+            "disabled": false,
+            "changes": [],
+            "duration": {},
+            "transfer": false,
+            "flags": {}
+          },
+          "effectSourceUuid": null,
+          "effects": [
+            {
+              "failBy": 0,
+              "effect": {
+                "icon": "icons/svg/aura.svg",
+                "disabled": false,
+                "changes": [],
+                "duration": {},
+                "transfer": false,
+                "flags": {}
+              },
+              "effectSourceUuid": null
+            }
+          ],
+          "application": "onHit",
+          "resist": {
+            "mode": "resistance",
+            "defenderCharacteristics": [],
+            "attackerCharacteristics": [],
+            "difficultySource": "fixed",
+            "difficultyValue": 200,
+            "types": [
+              "magic"
+            ],
+            "selection": "highest",
+            "allowComposure": false
+          },
+          "duration": {
+            "mode": "fixed",
+            "rounds": 0,
+            "amount": 1,
+            "per": 10
+          },
+          "scaledModifiers": [],
+          "resourceEffects": [],
+          "liberation": {
+            "mode": "none",
+            "interval": 1,
+            "condition": "",
+            "resist": {
+              "mode": "resistance",
+              "characteristic": "",
+              "resistanceType": "physical",
+              "difficultyValue": 0,
+              "allowComposure": false
+            }
+          }
         }
       },
       "arcane": {
@@ -115,9 +277,63 @@
         "description": {
           "value": "RM o RP 240 / 200 metros de distancia."
         },
-        "resistanceEffect": {
-          "value": 240,
-          "type": "magic"
+        "appliedEffect": {
+          "effect": {
+            "icon": "icons/svg/aura.svg",
+            "disabled": false,
+            "changes": [],
+            "duration": {},
+            "transfer": false,
+            "flags": {}
+          },
+          "effectSourceUuid": null,
+          "effects": [
+            {
+              "failBy": 0,
+              "effect": {
+                "icon": "icons/svg/aura.svg",
+                "disabled": false,
+                "changes": [],
+                "duration": {},
+                "transfer": false,
+                "flags": {}
+              },
+              "effectSourceUuid": null
+            }
+          ],
+          "application": "onHit",
+          "resist": {
+            "mode": "resistance",
+            "defenderCharacteristics": [],
+            "attackerCharacteristics": [],
+            "difficultySource": "fixed",
+            "difficultyValue": 240,
+            "types": [
+              "magic"
+            ],
+            "selection": "highest",
+            "allowComposure": false
+          },
+          "duration": {
+            "mode": "fixed",
+            "rounds": 0,
+            "amount": 1,
+            "per": 10
+          },
+          "scaledModifiers": [],
+          "resourceEffects": [],
+          "liberation": {
+            "mode": "none",
+            "interval": 1,
+            "condition": "",
+            "resist": {
+              "mode": "resistance",
+              "characteristic": "",
+              "resistanceType": "physical",
+              "difficultyValue": 0,
+              "allowComposure": false
+            }
+          }
         }
       }
     }

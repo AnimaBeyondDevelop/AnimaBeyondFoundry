@@ -53,6 +53,41 @@ export default class ABFCombat extends Combat {
     return super.previousRound();
   }
 
+  // Combat events (Foundry v13, run only on the active GM). External effects repeat their
+  // periodic parts (resource ticks, recovery, liberation, expiry) at the phase they are
+  // configured for.
+  async _onStartRound(context) {
+    await super._onStartRound?.(context);
+    await this._runExternalEffectPhase('roundStart', context);
+  }
+
+  async _onEndRound(context) {
+    await super._onEndRound?.(context);
+    await this._runExternalEffectPhase('roundEnd', context);
+  }
+
+  async _onStartTurn(combatant, context) {
+    await super._onStartTurn?.(combatant, context);
+    await this._runExternalEffectPhase('turnStart', context, combatant);
+  }
+
+  async _onEndTurn(combatant, context) {
+    await super._onEndTurn?.(combatant, context);
+    await this._runExternalEffectPhase('turnEnd', context, combatant);
+  }
+
+  async _runExternalEffectPhase(phase, context, combatant) {
+    try {
+      const { handleCombatPhase } = await import('../effects/externalEffectLifecycle.js');
+      await handleCombatPhase(this, phase, {
+        round: context?.round ?? this.round,
+        combatant
+      });
+    } catch (err) {
+      console.error('[animabf] external effect combat phase failed', err);
+    }
+  }
+
   prepareDerivedData() {
     super.prepareDerivedData();
 

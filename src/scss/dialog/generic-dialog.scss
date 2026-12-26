@@ -88,14 +88,23 @@
   &.spell-grade-config-dialog,
   &.psychic-effect-config-dialog,
   &.all-actions-breakdown-dialog {
+    min-width: 44rem;
+
     .window-content {
       align-items: stretch;
+      // `center` pushes overflowing content above the top edge, out of reach of the scroll.
+      justify-content: flex-start;
     }
 
     .abf-entity-power-config,
     .abf-spell-grade-config,
     .abf-psychic-effect-config,
     .abf-all-actions-breakdown {
+      // The form grows with its content (instead of being clamped to the window height)
+      // so the sticky footer works while the window scrolls.
+      height: auto;
+      flex: 0 0 auto;
+
       .form-group {
         display: grid;
         grid-template-columns: 11rem minmax(0, 1fr);
@@ -164,6 +173,14 @@
             }
           }
         }
+
+        &.characteristic-checks {
+          align-items: start;
+
+          > label {
+            white-space: normal;
+          }
+        }
       }
 
       .scaled-stat-hint {
@@ -172,14 +189,56 @@
         opacity: 0.8;
       }
 
-      .resistance-check-fields {
-        margin: 0.75rem 0;
-        padding-top: 0.35rem;
-        border-top: 1px solid rgba(0, 0, 0, 0.12);
+      // Footer pinned to the bottom of the scrolling window.
+      > .sheet-footer {
+        position: sticky;
+        bottom: 0;
+        z-index: 10;
+        margin-top: 0.75rem;
+        padding: 0.5rem 0;
+        background-color: $light-cream;
+        border-top: 1px solid rgba(0, 0, 0, 0.25);
+      }
 
-        .resistance-check-title {
+      .applied-external-effect-fields {
+        margin: 0.75rem 0;
+
+        > h3 {
           margin: 0 0 0.5rem;
           font-size: 1em;
+        }
+
+        .applied-effect-entries {
+          display: flex;
+          flex-direction: column;
+          gap: 0.5rem;
+        }
+
+        .applied-effect-threshold-controls {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 0.5rem;
+        }
+
+        .fail-by-input {
+          width: 4rem;
+          flex: 0 0 auto;
+        }
+
+        .add-fail-tier-row {
+          display: flex;
+          margin-top: 0.25rem;
+
+          button {
+            flex: 0 0 auto;
+          }
+        }
+
+        .applied-effect-separator {
+          margin: 0.85rem 0 0.35rem;
+          border: none;
+          border-top: 1px solid rgba(0, 0, 0, 0.2);
         }
       }
 
@@ -254,5 +313,186 @@
         justify-self: start;
       }
     }
+  }
+}
+
+.applied-external-effect-fields {
+  .applied-effect-output textarea {
+    width: 100%;
+    min-height: 4.5rem;
+    resize: vertical;
+  }
+
+  .applied-effect-collapsible {
+    > summary {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      // Pure-CSS caret (no icon font): points down when open, right when collapsed.
+      &::before {
+        content: '';
+        flex: 0 0 auto;
+        width: 0;
+        height: 0;
+        margin: 0 0.3rem 0 0.15rem;
+        border-left: 0.35rem solid transparent;
+        border-right: 0.35rem solid transparent;
+        border-top: 0.45rem solid currentColor;
+      }
+
+      > h3 {
+        margin: 0.25rem 0 0.5rem;
+        font-size: 1em;
+        border-bottom: none;
+      }
+    }
+
+    &:not([open]) > summary::before {
+      margin: 0 0.45rem 0 0.2rem;
+      border-top: 0.35rem solid transparent;
+      border-bottom: 0.35rem solid transparent;
+      border-left: 0.45rem solid currentColor;
+      border-right: 0;
+    }
+
+    &:not([open]) > summary > h3 {
+      margin-bottom: 0.25rem;
+    }
+  }
+
+  .characteristic-check-list {
+    display: grid;
+    grid-template-columns: repeat(4, max-content);
+    grid-template-rows: repeat(2, auto);
+    column-gap: 0.85rem;
+    row-gap: 0.35rem;
+    justify-self: start;
+    min-width: max-content;
+  }
+
+  .characteristic-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    white-space: nowrap;
+    font-weight: normal;
+
+    input[type='checkbox'] {
+      width: auto;
+      margin: 0;
+      flex-shrink: 0;
+    }
+  }
+
+  .duration-by-failure-inputs {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.35rem;
+    justify-self: start;
+
+    > input[type='number'] {
+      width: 4.25rem;
+      max-width: none;
+      flex: 0 0 auto;
+    }
+
+    .scaled-stat-op {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      opacity: 0.7;
+      font-weight: 600;
+    }
+  }
+
+  .resource-effect-block {
+    margin-bottom: 0.6rem;
+
+    .form-group {
+      margin-bottom: 0.25rem;
+    }
+
+    .resource-effect-key-inputs {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-width: 0;
+
+      > select {
+        flex: 0 1 auto;
+        max-width: 12rem;
+      }
+
+      > input.resource-effect-custom-key[type='text'] {
+        flex: 1 1 auto;
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+      }
+
+      > button {
+        flex: 0 0 auto;
+        width: auto;
+      }
+    }
+
+    .resource-effect-reroll-hint .hint {
+      grid-column: 1 / -1;
+      margin: 0;
+    }
+
+    .resource-effect-round-fields select {
+      width: auto;
+      max-width: 14rem;
+    }
+  }
+
+  .scaled-modifier-key-row.form-group {
+    margin-bottom: 0;
+
+    > input.scaled-modifier-key[type='text'] {
+      width: 100%;
+      max-width: 22rem;
+    }
+  }
+
+  .applied-effect-separator {
+    margin: 0.85rem 0 0.35rem;
+    border: none;
+    border-top: 1px solid rgba(0, 0, 0, 0.2);
+  }
+
+  /* Solid start/end of a block (effects, fail-scaled modifiers, resources, liberation).
+     Adjacent blocks share a single line (the previous block's bottom). */
+  .applied-effect-block {
+    margin: 0.85rem 0;
+    padding: 0.7rem 0;
+    border-top: 2px solid rgba(0, 0, 0, 0.35);
+    border-bottom: 2px solid rgba(0, 0, 0, 0.35);
+
+    > h4 {
+      margin: 0 0 0.35rem;
+    }
+  }
+
+  .applied-effect-block + .applied-effect-block {
+    margin-top: 0;
+    border-top: none;
+  }
+
+  /* Dashed divider between items of a list (fail-margin tiers, modifiers, resources) */
+  .applied-effect-entries > .applied-effect-entry:not(.is-base),
+  .applied-effect-list-item + .applied-effect-list-item {
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed rgba(0, 0, 0, 0.28);
   }
 }

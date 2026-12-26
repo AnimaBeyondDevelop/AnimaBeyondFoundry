@@ -12,7 +12,12 @@ import ABFActorDirectory from './module/SidebarDirectories/ABFActorDirectory';
 import { registerCombatWebsocketRoutes } from './module/combat/websocket/registerCombatWebsocketRoutes';
 import { attachCustomMacroBar } from './utils/attachCustomMacroBar';
 import { registerKeyBindings } from './utils/registerKeyBindings';
-import { applyMigrations } from './module/migration/migrate';
+import {
+  applyMigrations,
+  listMigrations,
+  runMigrationById,
+  promptSelectAndRunMigration
+} from './module/migration/migrate';
 import { registerGlobalTypes } from './utils/registerGlobalTypes';
 import ABFCombatant from './module/combat/ABFCombatant';
 
@@ -36,6 +41,17 @@ import { macroCreators, macroExecutors } from './utils/macroCreatorRegistry.js';
 import { resolveHotbarMacroCreatorId } from './utils/resolveHotbarMacroCreatorId.js';
 import { ensureLinkedEffectForItem } from './module/actor/utils/ensureLinkedEffectForItem.js';
 import { ABFItems } from './module/items/ABFItems.js';
+import { injectActiveEffectStackFields } from './module/effects/injectActiveEffectStackFields.js';
+import { enforceEffectStackLimit } from './module/effects/applyExternalEffect.js';
+import {
+  buildEffectStackKey,
+  readEffectStackConfig
+} from './module/effects/effectStacks.js';
+import {
+  canUserToggleExternalEffect,
+  isExternalEffectDisableChange,
+  warnExternalEffectToggleDenied
+} from './module/effects/externalEffectPermissions.js';
 import { inferAttributeFromFlavor } from './module/actor/utils/attributeDerivationMap.js';
 import { getActiveEffectsBreakdownForAttribute } from './module/actor/utils/activeEffectsBreakdown.js';
 import { formatAeBreakdownForFlavor } from './module/actor/utils/aeBreakdownFormat.js';
@@ -132,12 +148,41 @@ Hooks.once('ready', async () => {
   applyMigrations();
   registerGlobalTypes();
 
+  const { registerExternalEffectLifecycle } = await import(
+    './module/effects/externalEffectLifecycle.js'
+  );
+  registerExternalEffectLifecycle();
+
+  const { registerExternalEffectSocket } = await import(
+    './module/effects/requestExternalEffectApplication.js'
+  );
+  registerExternalEffectSocket();
+
+  const { registerAskAttackerResistModifierSocket } = await import(
+    './module/effects/askAttackerResistModifier.js'
+  );
+  registerAskAttackerResistModifierSocket();
+
+  const { registerExternalEffectQaApi } = await import(
+    './module/debug/externalEffectQa.js'
+  );
+  registerExternalEffectQaApi();
+
   // --- Expose public API for user macros (ABFAttackData) ---
   game.animabf ??= {};
   game.animabf.api ??= {};
   Object.assign(game.animabf.api, { ABFAttackData });
 
+  game.animabf.migrations = {
+    list: listMigrations,
+    run: runMigrationById,
+    promptSelectAndRun: promptSelectAndRunMigration
+  };
+
   game.animabf.macros ??= {};
+
+  const { ABFMacros } = await import('./module/macros/ABFMacros.js');
+  Object.assign(game.animabf.macros, ABFMacros);
 
   game.animabf.macros.execute = async payload => {
     const { id, actorUuid, itemUuid, ...extra } = payload;
@@ -356,6 +401,41 @@ Hooks.on('chatMessage', (chatLog, message, chatData) => {
   return false;
 });
 
+Hooks.on('renderActiveEffectConfig', (app, html) => {
+  injectActiveEffectStackFields(app, html);
+});
+
+// Cap copies of an `effect` item when it is created on an actor (drop, sheet, macro).
+Hooks.on('preCreateItem', (item, _data, _options, userId) => {
+  if (userId !== game.user.id) return;
+  if (item?.type !== 'effect') return;
+  const actor = item.parent;
+  if (!actor || actor.documentName !== 'Actor') return;
+
+  const stack = readEffectStackConfig(item.system?.effectData?.flags);
+  const stackKey = buildEffectStackKey({
+    stackKey: stack.stackKey,
+    effectName: item.name
+  });
+  item.updateSource({
+    'flags.animabf.stackKey': stackKey,
+    'flags.animabf.appliedAt': Date.now()
+  });
+
+  if (stack.maxStacks <= 0) return;
+
+  return (async () => {
+    const allowed = await enforceEffectStackLimit(actor, {
+      maxStacks: stack.maxStacks,
+      stackOverflow: stack.stackOverflow,
+      stackKey,
+      failMargin: 0,
+      name: item.name
+    });
+    return allowed ? true : false;
+  })();
+});
+
 // When a system "effect" Item is created on an actor (drop to a token,
 // macro, programmatic), make sure the matching ActiveEffect document also
 // exists on the actor. Previously this only happened from the sheet's
@@ -364,10 +444,33 @@ Hooks.on('chatMessage', (chatLog, message, chatData) => {
 // sheet.
 Hooks.on('createItem', async (item, _options, userId) => {
   if (userId !== game.user.id) return;
-  if (item?.type !== 'effect') return;
+  if (item?.type !== 'effect' && item?.type !== 'externalEffect') return;
   const actor = item.parent;
   if (!actor) return;
   await ensureLinkedEffectForItem(actor, item);
+});
+
+// Enabling / disabling an external effect needs GM permission (or a role allowed in the
+// TOGGLE_EXTERNAL_EFFECT_PERMISSION table). Enforced on both the item and its linked AE so
+// no sheet, AE editor or macro path bypasses it.
+Hooks.on('preUpdateActiveEffect', (effect, changes, _options, userId) => {
+  if (userId !== game.user.id) return;
+  if (!isExternalEffectDisableChange(effect, changes)) return;
+  if (canUserToggleExternalEffect()) return;
+  warnExternalEffectToggleDenied();
+  return false;
+});
+
+Hooks.on('preUpdateItem', (item, changes, _options, userId) => {
+  if (userId !== game.user.id) return;
+  if (item?.type !== ABFItems.EXTERNAL_EFFECT) return;
+  const next =
+    foundry.utils.getProperty(changes, 'system.active') ?? changes['system.active'];
+  if (next === undefined || next === null) return;
+  if ((next !== false) === (item.system.active !== false)) return;
+  if (canUserToggleExternalEffect()) return;
+  warnExternalEffectToggleDenied();
+  return false;
 });
 
 // Auto-release supernatural shields when their points reach 0 (manual edits included).
@@ -387,7 +490,7 @@ Hooks.on('updateItem', async (item, changes, _options, userId) => {
   }
 });
 
-// Allow dropping system "effect" items directly onto a token on the canvas.
+// Allow dropping system "effect" / "externalEffect" items directly onto a token on the canvas.
 // Foundry V13 does not route this drop into the token's actor by default for
 // our effect type, so the item never reaches the sheet's _onDropItem flow.
 // We intercept the canvas drop, resolve the token under the cursor and
@@ -397,7 +500,7 @@ Hooks.on('dropCanvasData', async (canvas, data) => {
   if (data?.type !== 'Item' || !data.uuid) return;
 
   const droppedItem = await fromUuid(data.uuid);
-  if (!droppedItem || droppedItem.type !== 'effect') return;
+  if (!droppedItem || !['effect', 'externalEffect'].includes(droppedItem.type)) return;
 
   const gridSize = canvas.grid?.size ?? 100;
   const hit = canvas.tokens?.placeables?.find(t => {
@@ -444,17 +547,6 @@ Hooks.on('preCreateChatMessage', (message, data, _options, _userId) => {
   } catch (err) {
     console.warn('animabf: failed to enrich roll flavor with AE breakdown', err);
   }
-});
-
-Hooks.on('renderActiveEffectConfig', (app, html) => {
-  return; //TO-DO: Check the error on this hook and if it is really needed
-  const transfer = html.find('input[name="transfer"]');
-  if (!transfer.length) return;
-
-  transfer.prop('checked', false);
-  transfer.prop('disabled', true);
-
-  transfer.closest('.form-group').hide();
 });
 
 Hooks.on('renderTokenHUD', async (hud, html) => {

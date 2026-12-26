@@ -3,7 +3,7 @@
 
 /* [Attack Data] Group header (collapsible header at the top of the chat card) */
 .attack-data-message {
-  .group-header{
+  .group-header {
     @include group-header;
 
     .group-header-title {
@@ -14,27 +14,27 @@
 }
 
 /* [Attack Data] Enable container queries for the whole Attack Data message */
-.animabf-chat-message.attack-data-message { 
+.animabf-chat-message.attack-data-message {
   container-type: inline-size;
 }
 
 /* [Attack Data] Top-row action buttons (fallback size)
    Afecta a cualquier .chat-action-button dentro del mensaje */
-.animabf-chat-message.attack-data-message .chat-action-button{
+.animabf-chat-message.attack-data-message .chat-action-button {
   font-size: 13px;
   line-height: 1.1;
-  padding: .28rem .40rem;
-  white-space: nowrap;      /* por defecto, una línea */
+  padding: 0.28rem 0.4rem;
+  white-space: nowrap; /* por defecto, una línea */
   word-break: keep-all;
   hyphens: none;
   box-sizing: border-box;
 }
 
 /* [Multi-Defense Result] (opcional) tamaño base */
-.animabf-chat-message.multi-defense-result { 
-  container-type: inline-size; 
+.animabf-chat-message.multi-defense-result {
+  container-type: inline-size;
 }
-.animabf-chat-message.multi-defense-result .mdr-row-actions .chat-action-button{
+.animabf-chat-message.multi-defense-result .mdr-row-actions .chat-action-button {
   font-size: 13px;
   line-height: 1.1;
   white-space: nowrap;
@@ -44,56 +44,58 @@
 
 /* [Responsive — only if container queries are supported] */
 @supports (container-type: inline-size) {
-
   /* [Attack Data] Shrink top-row buttons when the card gets narrower */
-  @container (max-width: 420px){
-    .animabf-chat-message.attack-data-message .chat-action-button{
+  @container (max-width: 420px) {
+    .animabf-chat-message.attack-data-message .chat-action-button {
       font-size: 13px;
-      padding: .24rem .34rem;
+      padding: 0.24rem 0.34rem;
     }
   }
-  @container (max-width: 360px){
-    .animabf-chat-message.attack-data-message .chat-action-button{
+  @container (max-width: 360px) {
+    .animabf-chat-message.attack-data-message .chat-action-button {
       font-size: 13px;
-      padding: .22rem .30rem;
+      padding: 0.22rem 0.3rem;
     }
   }
 
   /* [Multi-Defense Result] Shrink per-actor buttons */
-  @container (max-width: 420px){
-    .animabf-chat-message.multi-defense-result .mdr-row-actions .chat-action-button{
+  @container (max-width: 420px) {
+    .animabf-chat-message.multi-defense-result .mdr-row-actions .chat-action-button {
       font-size: 13px;
     }
   }
-  @container (max-width: 360px){
-    .animabf-chat-message.multi-defense-result .mdr-row-actions .chat-action-button{
+  @container (max-width: 360px) {
+    .animabf-chat-message.multi-defense-result .mdr-row-actions .chat-action-button {
       font-size: 13px;
     }
   }
 }
 
 /* [Attack Data] Per-target “Defenderse” button inside the targets chip list */
-.animabf-chat-message.attack-data-message .animabf-defense-row .chip-right .chat-action-button{
+.animabf-chat-message.attack-data-message
+  .animabf-defense-row
+  .chip-right
+  .chat-action-button {
   width: auto !important;
   font-size: 10px;
   line-height: 1.1;
-  padding: .22rem .35rem;
+  padding: 0.22rem 0.35rem;
   white-space: nowrap;
   word-break: keep-all;
   hyphens: none;
 }
 
 /* [Attack Data] Top action row: equal columns (2 for players, 3 for GM) */
-.animabf-chat-message.attack-data-message .attack-actions-row{
+.animabf-chat-message.attack-data-message .attack-actions-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-  gap: .5rem;
+  gap: 0.5rem;
   width: 100%;
 }
 
 /* [Attack Data] Buttons inside the top action row:
    permitir 2+ líneas (e.g. “Defensa↵automática”) y centrar texto */
-.animabf-chat-message.attack-data-message .attack-actions-row .chat-action-button{
+.animabf-chat-message.attack-data-message .attack-actions-row .chat-action-button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -101,9 +103,14 @@
   min-width: 0;
 
   white-space: normal !important; /* permite saltos entre palabras */
-  word-break: normal;             /* no cortar palabras por la mitad */
-  overflow-wrap: normal;          /* solo partir por espacios */
+  word-break: normal; /* no cortar palabras por la mitad */
+  overflow-wrap: normal; /* solo partir por espacios */
   hyphens: none;
   text-align: center;
   line-height: 1.15;
+}
+
+.external-effect-output-text {
+  white-space: pre-wrap;
+  margin: 0.25rem 0 0.5rem;
 }

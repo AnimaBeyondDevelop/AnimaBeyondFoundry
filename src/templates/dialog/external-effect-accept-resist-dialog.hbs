@@ -1,0 +1,38 @@
+<form class="external-effect-accept-resist">
+  <p>{{promptText}}</p>
+
+  {{#if needsDefenderChoice}}
+  <div class="form-group">
+    <label>{{localize "anima.ui.externalEffect.acceptResist.defenderCharacteristic"}}</label>
+    <select name="defenderCharacteristic">
+      {{#each defenderCharacteristics as |key|}}
+        <option value="{{key}}" {{#if (is "eq" key ../selectedDefenderCharacteristic)}}selected{{/if}}>
+          {{lookup ../characteristicLabels key}}
+        </option>
+      {{/each}}
+    </select>
+  </div>
+  {{/if}}
+
+  {{#if needsAttackerChoice}}
+  <div class="form-group">
+    <label>{{localize "anima.ui.externalEffect.acceptResist.attackerCharacteristic"}}</label>
+    <select name="attackerCharacteristic">
+      {{#each attackerCharacteristics as |key|}}
+        <option value="{{key}}" {{#if (is "eq" key ../selectedAttackerCharacteristic)}}selected{{/if}}>
+          {{lookup ../characteristicLabels key}}
+        </option>
+      {{/each}}
+    </select>
+  </div>
+  {{/if}}
+
+  <div class="dialog-buttons">
+    <button type="button" data-action="accept">
+      {{acceptLabel}}
+    </button>
+    <button type="button" data-action="resist">
+      {{resistLabel}}
+    </button>
+  </div>
+</form>

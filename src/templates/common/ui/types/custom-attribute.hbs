@@ -2,9 +2,12 @@
     path=path
     class="custom-attribute-row"}}
 
+  {{#if value.locked}}
+    <i class="fas fa-lock custom-attribute-lock" title="{{localize 'anima.ui.effects.customAttributes.locked.title'}}"></i>
+  {{/if}}
   <span class="custom-attribute-name">{{title}}</span>
 
-  <select class="input custom-attribute-type-select" name="{{concat path ".dataType"}}">
+  <select class="input custom-attribute-type-select" name="{{concat path ".dataType"}}" {{#if value.locked}}{{#unless @root.isGM}}disabled{{/unless}}{{/if}}>
     <option value="string" {{#if (is 'eq' value.dataType 'string')}}selected{{/if}}>string</option>
     <option value="bool" {{#if (is 'eq' value.dataType 'bool')}}selected{{/if}}>bool</option>
     <option value="number" {{#if (is 'eq' value.dataType 'number')}}selected{{/if}}>number</option>
@@ -16,6 +19,7 @@
       type="checkbox"
       name="{{concat path ".boolData"}}"
       {{checked value.boolData}}
+      {{#if value.locked}}{{#unless @root.isGM}}disabled{{/unless}}{{/if}}
     />
   {{else if (is 'eq' value.dataType 'string')}}
     <input
@@ -23,6 +27,7 @@
       type="text"
       name="{{concat path ".stringData"}}"
       value="{{value.stringData}}"
+      {{#if value.locked}}{{#unless @root.isGM}}disabled{{/unless}}{{/if}}
     />
   {{else}}
     <input
@@ -30,8 +35,18 @@
       type="number"
       name="{{concat path ".numberData"}}"
       value="{{value.numberData}}"
+      {{#if value.locked}}{{#unless @root.isGM}}disabled{{/unless}}{{/if}}
+    />
+  {{/if}}
+
+  {{#if @root.isGM}}
+    <input
+      class="input custom-attribute-locked"
+      type="checkbox"
+      name="{{concat path ".locked"}}"
+      title="{{localize 'anima.ui.effects.customAttributes.locked.toggle'}}"
+      {{checked value.locked}}
     />
   {{/if}}
 
 {{/ "ui/base-type-wrapper"}}
-

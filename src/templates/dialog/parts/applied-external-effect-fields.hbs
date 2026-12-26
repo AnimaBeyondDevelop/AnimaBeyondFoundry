@@ -1,0 +1,841 @@
+{{!--
+  Applied external effect authoring fields.
+  Expects data from appliedEffectDialogData() (prefix default: appliedEffect).
+--}}
+<section
+  class="applied-external-effect-fields"
+  data-applied-effect-prefix="{{appliedEffectFieldPrefix}}"
+>
+  <details class="applied-effect-collapsible" open>
+  <summary title="{{localize 'anima.ui.externalEffect.collapse.title'}}">
+    <h3>{{localize "anima.ui.externalEffect.title"}}</h3>
+  </summary>
+
+  <div class="form-group applied-effect-output">
+    <label title="{{localize 'anima.ui.externalEffect.output.hint'}}">
+      {{localize "anima.ui.externalEffect.output.title"}}
+    </label>
+    <textarea name="{{appliedEffectFieldPrefix}}Output" rows="3">{{appliedEffectOutput}}</textarea>
+  </div>
+
+  <div class="applied-effect-block applied-effect-section">
+  <div class="applied-effect-entries">
+    {{#each appliedEffectEffectEntries as |entry|}}
+      <div
+        class="applied-effect-entry {{#if entry.isBase}}is-base{{/if}}"
+        data-effect-index="{{entry.index}}"
+        data-drop-zone="effect"
+      >
+        {{#if entry.isBase}}
+          <div class="form-group">
+            <label>{{localize "anima.ui.externalEffect.embeddedEffect.onFail.title"}}</label>
+            <div class="applied-effect-summary">
+              {{#if entry.effectName}}
+                <img src="{{entry.effectIcon}}" width="32" height="32" alt="" />
+                <span>{{entry.effectName}}</span>
+                <span class="changes-count">
+                  ({{entry.effectChangesCount}}
+                  {{localize "anima.ui.externalEffect.embeddedEffect.changes"}})
+                </span>
+              {{else}}
+                <span class="hint">{{localize "anima.ui.externalEffect.embeddedEffect.dropHint"}}</span>
+              {{/if}}
+            </div>
+            <input
+              type="hidden"
+              name="{{../appliedEffectFieldPrefix}}EffectSourceUuid"
+              value="{{entry.effectSourceUuid}}"
+            />
+            <button
+              type="button"
+              class="configure-embedded-effect"
+              data-action="configure-embedded-effect"
+              data-effect-index="{{entry.index}}"
+            >
+              {{localize "anima.ui.externalEffect.embeddedEffect.configure"}}
+            </button>
+            {{#if entry.hasContent}}
+            <button
+              type="button"
+              class="clear-embedded-effect"
+              data-action="clear-embedded-effect"
+              data-effect-index="{{entry.index}}"
+              title="{{localize 'anima.ui.externalEffect.embeddedEffect.clear'}}"
+            >
+              <i class="fas fa-trash"></i>
+            </button>
+            {{/if}}
+          </div>
+        {{else}}
+          <div class="form-group applied-effect-threshold-row">
+            <label>{{localize "anima.ui.externalEffect.embeddedEffect.failBy.title"}}</label>
+            <div class="applied-effect-threshold-controls">
+              <input
+                type="number"
+                name="{{../appliedEffectFieldPrefix}}FailBy_{{entry.index}}"
+                value="{{entry.failBy}}"
+                min="1"
+                step="1"
+                class="fail-by-input"
+                data-effect-index="{{entry.index}}"
+              />
+              <div class="applied-effect-summary">
+                {{#if entry.effectName}}
+                  <img src="{{entry.effectIcon}}" width="32" height="32" alt="" />
+                  <span>{{entry.effectName}}</span>
+                  <span class="changes-count">
+                    ({{entry.effectChangesCount}}
+                    {{localize "anima.ui.externalEffect.embeddedEffect.changes"}})
+                  </span>
+                {{else}}
+                  <span class="hint">{{localize "anima.ui.externalEffect.embeddedEffect.dropHint"}}</span>
+                {{/if}}
+              </div>
+              <button
+                type="button"
+                class="configure-embedded-effect"
+                data-action="configure-embedded-effect"
+                data-effect-index="{{entry.index}}"
+              >
+                {{localize "anima.ui.externalEffect.embeddedEffect.configure"}}
+              </button>
+              {{#if entry.hasContent}}
+              <button
+                type="button"
+                class="clear-embedded-effect"
+                data-action="clear-embedded-effect"
+                data-effect-index="{{entry.index}}"
+                title="{{localize 'anima.ui.externalEffect.embeddedEffect.clear'}}"
+              >
+                <i class="fas fa-eraser"></i>
+              </button>
+              {{/if}}
+              <button
+                type="button"
+                class="remove-fail-tier-effect"
+                data-action="remove-fail-tier-effect"
+                data-effect-index="{{entry.index}}"
+                title="{{localize 'anima.ui.externalEffect.embeddedEffect.removeTier'}}"
+              >
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        {{/if}}
+      </div>
+    {{/each}}
+
+    <div
+      class="form-group fail-tier-mode-row"
+      {{#unless appliedEffectSupportsFailTiers}}style="display:none"{{/unless}}
+    >
+      <label title="{{localize 'anima.ui.externalEffect.embeddedEffect.failTierMode.hint'}}">
+        {{localize "anima.ui.externalEffect.embeddedEffect.failTierMode.title"}}
+      </label>
+      <select name="{{appliedEffectFieldPrefix}}FailTierMode">
+        {{#each failTierModes as |label key|}}
+          <option value="{{key}}" {{#if (is "eq" ../appliedEffectFailTierMode key)}}selected{{/if}}>
+            {{localize label}}
+          </option>
+        {{/each}}
+      </select>
+    </div>
+
+    <div
+      class="form-group add-fail-tier-row"
+      {{#unless appliedEffectSupportsFailTiers}}style="display:none"{{/unless}}
+    >
+      <button type="button" data-action="add-fail-tier-effect">
+        {{localize "anima.ui.externalEffect.embeddedEffect.addTier"}}
+      </button>
+    </div>
+
+  </div>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "anima.ui.resistanceCheck.application.title"}}</label>
+    <select name="{{appliedEffectFieldPrefix}}Application">
+      {{#each resistanceApplicationModes as |label key|}}
+        <option value="{{key}}" {{#if (is "eq" ../appliedEffectApplication key)}}selected{{/if}}>
+          {{localize label}}
+        </option>
+      {{/each}}
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "anima.ui.externalEffect.resist.mode.title"}}</label>
+    <select name="{{appliedEffectFieldPrefix}}ResistMode" class="resist-mode-select">
+      {{#each effectResistModes as |label key|}}
+        <option value="{{key}}" {{#if (is "eq" ../appliedEffectResistMode key)}}selected{{/if}}>
+          {{localize label}}
+        </option>
+      {{/each}}
+    </select>
+  </div>
+
+  <div
+    class="resist-mode-fields resist-mode-characteristic"
+    data-resist-mode="characteristic"
+    {{#unless (is "eq" appliedEffectResistMode "characteristic")}}style="display:none"{{/unless}}
+  >
+    <div class="form-group">
+      <label>{{localize "anima.ui.externalEffect.resist.difficultySource.title"}}</label>
+      <select name="{{appliedEffectFieldPrefix}}DifficultySource" class="difficulty-source-select">
+        {{#each effectDifficultySources as |label key|}}
+          <option value="{{key}}" {{#if (is "eq" ../appliedEffectDifficultySource key)}}selected{{/if}}>
+            {{localize label}}
+          </option>
+        {{/each}}
+      </select>
+    </div>
+
+    <div
+      class="form-group scaled-stat characteristic-difficulty-field"
+      {{#if (is "eq" appliedEffectDifficultySource "attackerRoll")}}style="display:none"{{/if}}
+    >
+      <label>{{localize "anima.ui.externalEffect.resist.characteristicDifficulty.title"}}</label>
+      {{#if appliedEffectScalable}}
+      <div class="scaled-stat-inputs">
+        <input type="number" name="{{appliedEffectFieldPrefix}}CharacteristicDifficulty" value="{{appliedEffectDifficulty}}" step="1" class="characteristic-difficulty-input" />
+        <span class="scaled-stat-op">+</span>
+        <input type="number" name="{{appliedEffectFieldPrefix}}CharacteristicDifficultyScaleAmount" value="{{appliedEffectDifficultyScaleAmount}}" step="1" />
+        <span class="scaled-stat-op">{{localize "anima.ui.mystic.entityPower.scale.perLabel"}}</span>
+        <input type="number" name="{{appliedEffectFieldPrefix}}CharacteristicDifficultyScalePer" value="{{appliedEffectDifficultyScalePer}}" step="1" min="1" />
+        <span class="scaled-stat-op">{{localize "anima.ui.mystic.entityPower.scale.maxLabel"}}</span>
+        <input
+          type="number"
+          name="{{appliedEffectFieldPrefix}}CharacteristicDifficultyScaleMax"
+          value="{{appliedEffectDifficultyScaleMax}}"
+          step="1"
+          placeholder="{{localize 'anima.ui.mystic.entityPower.scale.max.placeholder'}}"
+          title="{{localize 'anima.ui.mystic.entityPower.scale.max.title'}}"
+        />
+      </div>
+      {{else}}
+      <input type="number" name="{{appliedEffectFieldPrefix}}CharacteristicDifficulty" value="{{appliedEffectDifficulty}}" step="1" class="characteristic-difficulty-input" />
+      {{/if}}
+    </div>
+
+    <div class="form-group characteristic-checks">
+      <label>{{localize "anima.ui.externalEffect.resist.defenderCharacteristics.title"}}</label>
+      <div class="characteristic-check-list">
+        {{#each primaryCharacteristicOptions as |label key|}}
+          <label class="characteristic-check">
+            <input
+              type="checkbox"
+              name="{{../appliedEffectFieldPrefix}}DefenderCharacteristic_{{key}}"
+              {{#if (lookup ../appliedEffectDefenderCharacteristics key)}}checked{{/if}}
+            />
+            <span>{{localize label}}</span>
+          </label>
+        {{/each}}
+      </div>
+    </div>
+
+    <div
+      class="form-group characteristic-checks attacker-characteristics-field"
+      {{#unless (is "eq" appliedEffectDifficultySource "attackerRoll")}}style="display:none"{{/unless}}
+    >
+      <label>{{localize "anima.ui.externalEffect.resist.attackerCharacteristics.title"}}</label>
+      <div class="characteristic-check-list">
+        {{#each primaryCharacteristicOptions as |label key|}}
+          <label class="characteristic-check">
+            <input
+              type="checkbox"
+              name="{{../appliedEffectFieldPrefix}}AttackerCharacteristic_{{key}}"
+              {{#if (lookup ../appliedEffectAttackerCharacteristics key)}}checked{{/if}}
+            />
+            <span>{{localize label}}</span>
+          </label>
+        {{/each}}
+      </div>
+    </div>
+
+    <div
+      class="form-group opposed-characteristic-options-field"
+      {{#unless appliedEffectShowOpposedOptions}}style="display:none"{{/unless}}
+    >
+      <label title="{{localize 'anima.ui.externalEffect.resist.applyStatDifference.hint'}}">
+        {{localize "anima.ui.externalEffect.resist.applyStatDifference.title"}}
+      </label>
+      <input
+        type="checkbox"
+        name="{{appliedEffectFieldPrefix}}ApplyStatDifference"
+        {{checked appliedEffectApplyStatDifference}}
+        title="{{localize 'anima.ui.externalEffect.resist.applyStatDifference.hint'}}"
+      />
+    </div>
+
+    <div
+      class="form-group opposed-characteristic-options-field"
+      {{#unless appliedEffectShowOpposedOptions}}style="display:none"{{/unless}}
+    >
+      <label title="{{localize 'anima.ui.externalEffect.resist.applyAttackDifferenceModifier.hint'}}">
+        {{localize "anima.ui.externalEffect.resist.applyAttackDifferenceModifier.title"}}
+      </label>
+      <input
+        type="checkbox"
+        name="{{appliedEffectFieldPrefix}}ApplyAttackDifferenceModifier"
+        {{checked appliedEffectApplyAttackDifferenceModifier}}
+        title="{{localize 'anima.ui.externalEffect.resist.applyAttackDifferenceModifier.hint'}}"
+      />
+    </div>
+  </div>
+
+  <div
+    class="resist-mode-fields resist-mode-resistance"
+    data-resist-mode="resistance"
+    {{#unless (is "eq" appliedEffectResistMode "resistance")}}style="display:none"{{/unless}}
+  >
+    <div class="form-group resistance-types">
+      <label>{{localize "anima.ui.resistanceCheck.types.title"}}</label>
+      <div class="resistance-type-checks">
+        {{#each resistanceTypeOptions as |label key|}}
+          <label class="resistance-type-check">
+            <input
+              type="checkbox"
+              class="resistance-type-checkbox"
+              name="{{../appliedEffectFieldPrefix}}Type_{{key}}"
+              {{#if (lookup ../appliedEffectTypes key)}}checked{{/if}}
+            />
+            <span>{{localize label}}</span>
+          </label>
+        {{/each}}
+      </div>
+    </div>
+
+    <div
+      class="form-group resistance-selection-field"
+      {{#unless appliedEffectHasMultipleTypes}}style="display:none"{{/unless}}
+    >
+      <label>{{localize "anima.ui.resistanceCheck.selection.title"}}</label>
+      <select name="{{appliedEffectFieldPrefix}}Selection">
+        {{#each resistanceSelectionModes as |label key|}}
+          <option value="{{key}}" {{#if (is "eq" ../appliedEffectSelection key)}}selected{{/if}}>
+            {{localize label}}
+          </option>
+        {{/each}}
+      </select>
+    </div>
+  </div>
+
+  <div
+    class="form-group allow-composure-field"
+    {{#unless (is "eq" appliedEffectResistMode "resistance")}}style="display:none"{{/unless}}
+  >
+    <label title="{{localize 'anima.ui.resistanceCheck.allowComposure.hint'}}">
+      {{localize "anima.ui.resistanceCheck.allowComposure.title"}}
+    </label>
+    <input
+      type="checkbox"
+      name="{{appliedEffectFieldPrefix}}AllowComposure"
+      {{checked appliedEffectAllowComposure}}
+    />
+  </div>
+
+  <div
+    class="form-group scaled-stat difficulty-field resistance-difficulty-field"
+    {{#unless (is "eq" appliedEffectResistMode "resistance")}}style="display:none"{{/unless}}
+  >
+    <label>{{localize "anima.ui.resistanceCheck.difficulty.title"}}</label>
+    {{#if appliedEffectScalable}}
+    <div class="scaled-stat-inputs">
+      <input type="number" name="{{appliedEffectFieldPrefix}}Difficulty" value="{{appliedEffectDifficulty}}" step="1" class="resistance-difficulty-input" />
+      <span class="scaled-stat-op">+</span>
+      <input type="number" name="{{appliedEffectFieldPrefix}}DifficultyScaleAmount" value="{{appliedEffectDifficultyScaleAmount}}" step="1" />
+      <span class="scaled-stat-op">{{localize "anima.ui.mystic.entityPower.scale.perLabel"}}</span>
+      <input type="number" name="{{appliedEffectFieldPrefix}}DifficultyScalePer" value="{{appliedEffectDifficultyScalePer}}" step="1" min="1" />
+      <span class="scaled-stat-op">{{localize "anima.ui.mystic.entityPower.scale.maxLabel"}}</span>
+      <input
+        type="number"
+        name="{{appliedEffectFieldPrefix}}DifficultyScaleMax"
+        value="{{appliedEffectDifficultyScaleMax}}"
+        step="1"
+        placeholder="{{localize 'anima.ui.mystic.entityPower.scale.max.placeholder'}}"
+        title="{{localize 'anima.ui.mystic.entityPower.scale.max.title'}}"
+      />
+    </div>
+    {{else}}
+    <input type="number" name="{{appliedEffectFieldPrefix}}Difficulty" value="{{appliedEffectDifficulty}}" step="1" class="resistance-difficulty-input" />
+    {{/if}}
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "anima.ui.externalEffect.duration.mode.title"}}</label>
+    <select name="{{appliedEffectFieldPrefix}}DurationMode" class="duration-mode-select">
+      {{#each effectDurationModes as |label key|}}
+        <option value="{{key}}" {{#if (is "eq" ../appliedEffectDurationMode key)}}selected{{/if}}>
+          {{localize label}}
+        </option>
+      {{/each}}
+    </select>
+  </div>
+
+  <div
+    class="form-group duration-mode-fields duration-mode-fixed"
+    data-duration-mode="fixed"
+    {{#unless (is "eq" appliedEffectDurationMode "fixed")}}style="display:none"{{/unless}}
+  >
+    <label>{{localize "anima.ui.externalEffect.duration.rounds.title"}}</label>
+    <input
+      type="number"
+      name="{{appliedEffectFieldPrefix}}DurationRounds"
+      value="{{appliedEffectDurationRounds}}"
+      min="0"
+      step="1"
+    />
+  </div>
+
+  <div
+    class="form-group scaled-stat duration-mode-fields duration-mode-byFailure"
+    data-duration-mode="byFailure"
+    {{#unless (is "eq" appliedEffectDurationMode "byFailure")}}style="display:none"{{/unless}}
+  >
+    <label title="{{localize 'anima.ui.externalEffect.duration.byFailure.hint'}}">
+      {{localize "anima.ui.externalEffect.duration.byFailure.title"}}
+    </label>
+    <div class="scaled-stat-inputs duration-by-failure-inputs">
+      <input
+        type="number"
+        name="{{appliedEffectFieldPrefix}}DurationAmount"
+        value="{{appliedEffectDurationAmount}}"
+        min="0"
+        step="1"
+        title="{{localize 'anima.ui.externalEffect.duration.byFailure.amount'}}"
+      />
+      <span class="scaled-stat-op">{{localize "anima.ui.externalEffect.duration.byFailure.perLabel"}}</span>
+      <input
+        type="number"
+        name="{{appliedEffectFieldPrefix}}DurationPer"
+        value="{{appliedEffectDurationPer}}"
+        min="1"
+        step="1"
+        title="{{localize 'anima.ui.externalEffect.duration.byFailure.per'}}"
+      />
+    </div>
+  </div>
+
+  <div
+    class="form-group duration-mode-fields duration-mode-indefinite"
+    data-duration-mode="indefinite"
+    {{#unless (is "eq" appliedEffectDurationMode "indefinite")}}style="display:none"{{/unless}}
+  >
+    <p class="hint">{{localize "anima.ui.externalEffect.duration.indefinite.hint"}}</p>
+  </div>
+
+  <div class="applied-effect-block scaled-modifiers-section">
+    <h4>{{localize "anima.ui.externalEffect.scaledModifier.title"}}</h4>
+    <p class="hint">{{localize "anima.ui.externalEffect.scaledModifier.hint"}}</p>
+    <div class="form-group">
+      <label title="{{localize 'anima.ui.externalEffect.scaledModifier.stacking.hint'}}">
+        {{localize "anima.ui.externalEffect.scaledModifier.stacking.title"}}
+      </label>
+      <select name="{{appliedEffectFieldPrefix}}ScaledStacking">
+        {{#each scaledStackingModes as |label key|}}
+          <option value="{{key}}" {{#if (is "eq" ../appliedEffectScaledStacking key)}}selected{{/if}}>
+            {{localize label}}
+          </option>
+        {{/each}}
+      </select>
+    </div>
+    {{#each appliedEffectScaledModifiers as |mod|}}
+      <div class="applied-effect-list-item" data-scaled-modifier-index="{{mod.index}}">
+      <div class="form-group scaled-modifier-key-row" data-scaled-modifier-index="{{mod.index}}">
+        <label for="{{../appliedEffectFieldPrefix}}ScaledModifierKey_{{mod.index}}">
+          {{localize "anima.ui.externalEffect.scaledModifier.key.label"}} #{{mod.index}}
+        </label>
+        <input
+          type="text"
+          id="{{../appliedEffectFieldPrefix}}ScaledModifierKey_{{mod.index}}"
+          class="scaled-modifier-key"
+          name="{{../appliedEffectFieldPrefix}}ScaledModifierKey_{{mod.index}}"
+          value="{{mod.key}}"
+          autocomplete="off"
+          placeholder="{{localize 'anima.ui.externalEffect.scaledModifier.customPath'}}"
+          title="{{localize 'anima.ui.externalEffect.scaledModifier.key.title'}}"
+        />
+      </div>
+      <div class="form-group scaled-stat scaled-modifier-row" data-scaled-modifier-index="{{mod.index}}">
+        <label>{{localize "anima.ui.externalEffect.scaledModifier.rowLabel"}} #{{mod.index}}</label>
+        <div class="scaled-stat-inputs duration-by-failure-inputs scaled-modifier-controls">
+          <select name="{{../appliedEffectFieldPrefix}}ScaledModifierMode_{{mod.index}}">
+            {{#each ../scaledModifierModes as |label key|}}
+              <option value="{{key}}" {{#if (is "eq" ../mod.mode key)}}selected{{/if}}>
+                {{localize label}}
+              </option>
+            {{/each}}
+          </select>
+          <input
+            type="number"
+            name="{{../appliedEffectFieldPrefix}}ScaledModifierAmount_{{mod.index}}"
+            value="{{mod.amount}}"
+            step="1"
+            title="{{localize 'anima.ui.externalEffect.duration.byFailure.amount'}}"
+          />
+          <span class="scaled-stat-op">{{localize "anima.ui.externalEffect.duration.byFailure.perLabel"}}</span>
+          <input
+            type="number"
+            name="{{../appliedEffectFieldPrefix}}ScaledModifierPer_{{mod.index}}"
+            value="{{mod.per}}"
+            min="1"
+            step="1"
+            title="{{localize 'anima.ui.externalEffect.duration.byFailure.per'}}"
+          />
+          <button
+            type="button"
+            data-action="remove-scaled-modifier"
+            data-index="{{mod.index}}"
+            title="{{localize 'anima.ui.externalEffect.scaledModifier.remove'}}"
+          >
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+      <div class="form-group scaled-stat scaled-modifier-recovery-row" data-scaled-modifier-index="{{mod.index}}">
+        <label title="{{localize 'anima.ui.externalEffect.recovery.modifier.hint'}}">
+          {{localize "anima.ui.externalEffect.recovery.modifier.label"}}
+        </label>
+        <div class="scaled-stat-inputs duration-by-failure-inputs">
+          <input
+            type="number"
+            name="{{../appliedEffectFieldPrefix}}ScaledModifierRecoveryAmount_{{mod.index}}"
+            value="{{mod.recoveryAmount}}"
+            min="0"
+            step="1"
+            placeholder="{{localize 'anima.ui.externalEffect.recovery.modifier.inherit'}}"
+            title="{{localize 'anima.ui.externalEffect.recovery.modifier.hint'}}"
+          />
+          <span class="scaled-stat-op">{{localize "anima.ui.externalEffect.recovery.every"}}</span>
+          <input
+            type="number"
+            name="{{../appliedEffectFieldPrefix}}ScaledModifierRecoveryEvery_{{mod.index}}"
+            value="{{mod.recoveryEvery}}"
+            min="1"
+            step="1"
+          />
+          <span class="scaled-stat-op">{{localize "anima.ui.externalEffect.resourceEffect.every.rounds"}}</span>
+        </div>
+      </div>
+      </div>
+    {{/each}}
+    <div class="form-group">
+      <button type="button" data-action="add-scaled-modifier">
+        {{localize "anima.ui.externalEffect.scaledModifier.add"}}
+      </button>
+    </div>
+  </div>
+
+  <div class="applied-effect-block resource-effects-section">
+    <h4>{{localize "anima.ui.externalEffect.resourceEffect.title"}}</h4>
+    <p class="hint">{{localize "anima.ui.externalEffect.resourceEffect.hint"}}</p>
+    {{#each appliedEffectResourceEffects as |res|}}
+      <div class="resource-effect-block applied-effect-list-item" data-resource-effect-index="{{res.index}}">
+      <div class="form-group resource-effect-key-row">
+        <label>{{localize "anima.ui.externalEffect.resourceEffect.rowLabel"}} #{{res.index}}</label>
+        <div class="resource-effect-key-inputs">
+          <select
+            class="resource-effect-resource"
+            name="{{../appliedEffectFieldPrefix}}ResourceEffectResource_{{res.index}}"
+          >
+            {{#each ../resourceEffectKeys as |label key|}}
+              <option value="{{key}}" {{#if (is "eq" ../res.resource key)}}selected{{/if}}>
+                {{localize label}}
+              </option>
+            {{/each}}
+          </select>
+          <input
+            type="text"
+            class="resource-effect-custom-key"
+            name="{{../appliedEffectFieldPrefix}}ResourceEffectCustomKey_{{res.index}}"
+            value="{{res.customKey}}"
+            autocomplete="off"
+            placeholder="{{localize 'anima.ui.externalEffect.resourceEffect.customKey.placeholder'}}"
+            title="{{localize 'anima.ui.externalEffect.resourceEffect.customKey.title'}}"
+          />
+          <button
+            type="button"
+            data-action="remove-resource-effect"
+            data-index="{{res.index}}"
+            title="{{localize 'anima.ui.externalEffect.resourceEffect.remove'}}"
+          >
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+      <div class="form-group scaled-stat resource-effect-row">
+        <label>{{localize "anima.ui.externalEffect.resourceEffect.changeLabel"}}</label>
+        <div class="scaled-stat-inputs duration-by-failure-inputs resource-effect-controls">
+          <select
+            name="{{../appliedEffectFieldPrefix}}ResourceEffectScaleMode_{{res.index}}"
+            class="resource-effect-scale-mode"
+            data-index="{{res.index}}"
+          >
+            {{#each ../resourceEffectScaleModes as |label key|}}
+              <option value="{{key}}" {{#if (is "eq" ../res.scaleMode key)}}selected{{/if}}>
+                {{localize label}}
+              </option>
+            {{/each}}
+          </select>
+          <input
+            type="number"
+            name="{{../appliedEffectFieldPrefix}}ResourceEffectAmount_{{res.index}}"
+            value="{{res.amount}}"
+            step="1"
+            title="{{localize 'anima.ui.externalEffect.resourceEffect.amount'}}"
+          />
+          <span
+            class="scaled-stat-op resource-effect-per-label"
+            {{#if res.isFixed}}style="display:none"{{/if}}
+          >
+            {{localize "anima.ui.externalEffect.duration.byFailure.perLabel"}}
+          </span>
+          <input
+            type="number"
+            class="resource-effect-per-input"
+            name="{{../appliedEffectFieldPrefix}}ResourceEffectPer_{{res.index}}"
+            value="{{res.per}}"
+            min="1"
+            step="1"
+            title="{{localize 'anima.ui.externalEffect.duration.byFailure.per'}}"
+            {{#if res.isFixed}}style="display:none"{{/if}}
+          />
+          <select
+            class="resource-effect-timing"
+            name="{{../appliedEffectFieldPrefix}}ResourceEffectTiming_{{res.index}}"
+          >
+            {{#each ../resourceEffectTimings as |label key|}}
+              <option value="{{key}}" {{#if (is "eq" ../res.timing key)}}selected{{/if}}>
+                {{localize label}}
+              </option>
+            {{/each}}
+          </select>
+        </div>
+      </div>
+      <div class="form-group scaled-stat resource-effect-round-fields">
+        <label>{{localize "anima.ui.externalEffect.resourceEffect.every.label"}}</label>
+        <div class="scaled-stat-inputs duration-by-failure-inputs">
+          <input
+            type="number"
+            name="{{../appliedEffectFieldPrefix}}ResourceEffectEveryRounds_{{res.index}}"
+            value="{{res.everyRounds}}"
+            min="1"
+            step="1"
+            title="{{localize 'anima.ui.externalEffect.resourceEffect.every.title'}}"
+          />
+          <span class="scaled-stat-op">
+            {{localize "anima.ui.externalEffect.resourceEffect.every.rounds"}}
+          </span>
+          <select
+            class="resource-effect-failure-mode"
+            name="{{../appliedEffectFieldPrefix}}ResourceEffectFailureMode_{{res.index}}"
+            title="{{localize 'anima.ui.externalEffect.resourceEffect.failureMode.title'}}"
+          >
+            {{#each ../resourceEffectFailureModes as |label key|}}
+              <option value="{{key}}" {{#if (is "eq" ../res.failureMode key)}}selected{{/if}}>
+                {{localize label}}
+              </option>
+            {{/each}}
+          </select>
+        </div>
+      </div>
+      <div class="form-group resource-effect-reroll-hint">
+        <p class="hint">{{localize "anima.ui.externalEffect.resourceEffect.reroll.needsResist"}}</p>
+      </div>
+      <div class="form-group resource-effect-reroll-fields">
+        <label title="{{localize 'anima.ui.externalEffect.resourceEffect.releaseOnResist.hint'}}">
+          {{localize "anima.ui.externalEffect.resourceEffect.releaseOnResist.title"}}
+        </label>
+        <input
+          type="checkbox"
+          name="{{../appliedEffectFieldPrefix}}ResourceEffectReleaseOnResist_{{res.index}}"
+          {{checked res.releaseOnResist}}
+        />
+      </div>
+      <div class="form-group resource-effect-reroll-fields">
+        <label title="{{localize 'anima.ui.externalEffect.resourceEffect.updateFailureAttr.hint'}}">
+          {{localize "anima.ui.externalEffect.resourceEffect.updateFailureAttr.title"}}
+        </label>
+        <input
+          type="checkbox"
+          name="{{../appliedEffectFieldPrefix}}ResourceEffectUpdateFailureAttr_{{res.index}}"
+          {{checked res.updateFailureAttr}}
+        />
+      </div>
+      </div>
+    {{/each}}
+    <div class="form-group">
+      <button type="button" data-action="add-resource-effect">
+        {{localize "anima.ui.externalEffect.resourceEffect.add"}}
+      </button>
+    </div>
+  </div>
+
+  <div class="applied-effect-block periodic-section">
+    <h4>{{localize "anima.ui.externalEffect.tickPhase.title"}}</h4>
+    <p class="hint">{{localize "anima.ui.externalEffect.tickPhase.hint"}}</p>
+    <div class="form-group">
+      <label>{{localize "anima.ui.externalEffect.tickPhase.label"}}</label>
+      <select name="{{appliedEffectFieldPrefix}}TickPhase">
+        {{#each effectTickPhases as |label key|}}
+          <option value="{{key}}" {{#if (is "eq" ../appliedEffectTickPhase key)}}selected{{/if}}>
+            {{localize label}}
+          </option>
+        {{/each}}
+      </select>
+    </div>
+
+    <h4>{{localize "anima.ui.externalEffect.recovery.title"}}</h4>
+    <p class="hint">{{localize "anima.ui.externalEffect.recovery.hint"}}</p>
+    <div class="form-group scaled-stat">
+      <label>{{localize "anima.ui.externalEffect.recovery.label"}}</label>
+      <div class="scaled-stat-inputs duration-by-failure-inputs">
+        <input
+          type="number"
+          name="{{appliedEffectFieldPrefix}}RecoveryAmount"
+          value="{{appliedEffectRecoveryAmount}}"
+          min="0"
+          step="1"
+        />
+        <span class="scaled-stat-op">{{localize "anima.ui.externalEffect.recovery.every"}}</span>
+        <input
+          type="number"
+          name="{{appliedEffectFieldPrefix}}RecoveryEvery"
+          value="{{appliedEffectRecoveryEvery}}"
+          min="1"
+          step="1"
+        />
+        <span class="scaled-stat-op">{{localize "anima.ui.externalEffect.resourceEffect.every.rounds"}}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="applied-effect-block liberation-section">
+    <h4>{{localize "anima.ui.externalEffect.liberation.title"}}</h4>
+    <p class="hint">{{localize "anima.ui.externalEffect.liberation.hint"}}</p>
+
+    <div class="form-group">
+      <label>{{localize "anima.ui.externalEffect.liberation.mode.title"}}</label>
+      <select name="{{appliedEffectFieldPrefix}}LiberationMode" class="liberation-mode-select">
+        {{#each effectLiberationModes as |label key|}}
+          <option value="{{key}}" {{#if (is "eq" ../appliedEffectLiberationMode key)}}selected{{/if}}>
+            {{localize label}}
+          </option>
+        {{/each}}
+      </select>
+    </div>
+
+    <div
+      class="form-group liberation-fields liberation-interval-field"
+      {{#if (is "eq" appliedEffectLiberationMode "none")}}style="display:none"{{/if}}
+    >
+      <label>{{localize "anima.ui.externalEffect.liberation.interval"}}</label>
+      <input
+        type="number"
+        name="{{appliedEffectFieldPrefix}}LiberationInterval"
+        value="{{appliedEffectLiberationInterval}}"
+        min="1"
+        step="1"
+      />
+    </div>
+
+    <div
+      class="form-group liberation-fields liberation-manual-fields"
+      {{#unless (is "eq" appliedEffectLiberationMode "manual")}}style="display:none"{{/unless}}
+    >
+      <label>{{localize "anima.ui.externalEffect.liberation.condition"}}</label>
+      <input
+        type="text"
+        name="{{appliedEffectFieldPrefix}}LiberationCondition"
+        value="{{appliedEffectLiberationCondition}}"
+      />
+    </div>
+
+    <div
+      class="liberation-fields liberation-resist-fields"
+      {{#unless (is "eq" appliedEffectLiberationMode "resist")}}style="display:none"{{/unless}}
+    >
+      <div class="form-group">
+        <label>{{localize "anima.ui.externalEffect.resist.mode.title"}}</label>
+        <select name="{{appliedEffectFieldPrefix}}LiberationResistMode" class="liberation-resist-mode-select">
+          {{#each effectLiberationResistModes as |label key|}}
+            <option value="{{key}}" {{#if (is "eq" ../appliedEffectLiberationResistMode key)}}selected{{/if}}>
+              {{localize label}}
+            </option>
+          {{/each}}
+        </select>
+      </div>
+
+      <div
+        class="form-group liberation-resist-mode-fields"
+        data-liberation-resist-mode="characteristic"
+        {{#unless (is "eq" appliedEffectLiberationResistMode "characteristic")}}style="display:none"{{/unless}}
+      >
+        <label>{{localize "anima.ui.externalEffect.liberation.characteristic"}}</label>
+        <select name="{{appliedEffectFieldPrefix}}LiberationCharacteristic">
+          <option value=""></option>
+          {{#each primaryCharacteristicOptions as |label key|}}
+            <option value="{{key}}" {{#if (is "eq" ../appliedEffectLiberationCharacteristic key)}}selected{{/if}}>
+              {{localize label}}
+            </option>
+          {{/each}}
+        </select>
+      </div>
+
+      <div
+        class="form-group liberation-resist-mode-fields"
+        data-liberation-resist-mode="resistance"
+        {{#unless (is "eq" appliedEffectLiberationResistMode "resistance")}}style="display:none"{{/unless}}
+      >
+        <label>{{localize "anima.ui.externalEffect.liberation.resistanceType"}}</label>
+        <select name="{{appliedEffectFieldPrefix}}LiberationResistType">
+          {{#each resistanceTypeOptions as |label key|}}
+            <option value="{{key}}" {{#if (is "eq" ../appliedEffectLiberationResistType key)}}selected{{/if}}>
+              {{localize label}}
+            </option>
+          {{/each}}
+        </select>
+      </div>
+
+      <p
+        class="hint liberation-resist-mode-fields"
+        data-liberation-resist-mode="same"
+        {{#unless (is "eq" appliedEffectLiberationResistMode "same")}}style="display:none"{{/unless}}
+      >
+        {{localize "anima.ui.externalEffect.liberation.sameResist.hint"}}
+      </p>
+
+      <div
+        class="form-group liberation-resist-mode-fields"
+        data-liberation-resist-mode="characteristic resistance"
+        {{#if (is "eq" appliedEffectLiberationResistMode "same")}}style="display:none"{{/if}}
+      >
+        <label>{{localize "anima.ui.resistanceCheck.difficulty.title"}}</label>
+        <input
+          type="number"
+          name="{{appliedEffectFieldPrefix}}LiberationDifficulty"
+          value="{{appliedEffectLiberationDifficulty}}"
+          step="1"
+        />
+      </div>
+
+      <div
+        class="form-group liberation-resist-mode-fields"
+        data-liberation-resist-mode="resistance"
+        {{#unless (is "eq" appliedEffectLiberationResistMode "resistance")}}style="display:none"{{/unless}}
+      >
+        <label title="{{localize 'anima.ui.resistanceCheck.allowComposure.hint'}}">
+          {{localize "anima.ui.resistanceCheck.allowComposure.title"}}
+        </label>
+        <input
+          type="checkbox"
+          name="{{appliedEffectFieldPrefix}}LiberationAllowComposure"
+          {{checked appliedEffectLiberationAllowComposure}}
+        />
+      </div>
+    </div>
+  </div>
+
+  </details>
+</section>

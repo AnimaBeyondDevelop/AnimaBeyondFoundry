@@ -71,6 +71,7 @@ describe('resolveMassAttackBonus', () => {
       }
     };
 
-    expect(resolveMassAttackBonus(actor, { targetCount: 4 })).toBe(70);
+    // 100 / 4 targets => 25 effective members => Table 1 bonus 110
+    expect(resolveMassAttackBonus(actor, { targetCount: 4 })).toBe(110);
   });
 });

@@ -11,7 +11,7 @@ export const INITIAL_EFFECT_DATA = {
     disabled: false,
     changes: [],
     duration: {},
-    transfer: true,
+    transfer: false,
     flags: {}
   }
 };

@@ -17,6 +17,7 @@ import { INITIAL_PSYCHIC_DISCIPLINE_DATA } from './psychic/PsychicDisciplineItem
 import { INITIAL_MENTAL_PATTERN_DATA } from './psychic/MentalPatternItemConfig';
 import { INITIAL_PSYCHIC_POWER_DATA } from './psychic/PsychicPowerItemConfig';
 import { INITIAL_TECHNIQUE_DATA } from './domine/TechniqueItemConfig';
+import { INITIAL_EXTERNAL_EFFECT_DATA } from './effects/ExternalEffectItemConfig';
 
 /**
  * @template TData - Type of the data inside the item's system attribute.
@@ -332,6 +333,8 @@ export type MetamagicItemConfig = ABFItemConfig<MetamagicItemData>;
 
 export type SelectedSpellItemData = {
   cost: { value: number };
+  /** UUID of the spell being maintained (empty in rows created before it was stored). */
+  spellUuid?: { value: string };
 };
 export type SelectedSpellDataSource = ABFItemBaseDataSource<SelectedSpellItemData>;
 export type SelectedSpellChanges = ItemChanges<SelectedSpellItemData>;
@@ -366,6 +369,11 @@ export type InvocationItemData = typeof INITIAL_INVOCATION_DATA;
 export type InvocationDataSource = ABFItemBaseDataSource<InvocationItemData>;
 export type InvocationChanges = ItemChanges<InvocationItemData>;
 export type InvocationItemConfig = ABFItemConfig<InvocationItemData>;
+
+export type ExternalEffectItemData = typeof INITIAL_EXTERNAL_EFFECT_DATA;
+export type ExternalEffectDataSource = ABFItemBaseDataSource<ExternalEffectItemData>;
+export type ExternalEffectChanges = ItemChanges<ExternalEffectItemData>;
+export type ExternalEffectItemConfig = ABFItemConfig<ExternalEffectItemData>;
 
 export type SpellMaintenanceItemData = {
   cost: { value: number };

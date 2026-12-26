@@ -57,8 +57,9 @@ export class FormulaEvaluator {
     const clean = (formula ?? '').trim();
     if (!clean) return null;
 
-    // No dice inside @formula for now
-    if (/[dD]\d+/.test(clean)) {
+    // No dice inside @formula for now. `@paths` are ignored by this check: attribute keys
+    // (e.g. custom attribute ids) may legitimately contain things like "d5".
+    if (/[dD]\d+/.test(clean.replace(/@[a-zA-Z0-9_.]+/g, ''))) {
       console.warn('FormulaEvaluator: dice are not allowed inside @formula:', clean);
       return null;
     }

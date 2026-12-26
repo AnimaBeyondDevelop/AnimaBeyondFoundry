@@ -51,7 +51,7 @@
         step="1"
         title="{{localize 'anima.ui.mystic.entityPower.scale.amount.title'}}"
       />
-      <span class="scaled-stat-op">/</span>
+      <span class="scaled-stat-op">{{localize "anima.ui.mystic.entityPower.scale.perLabel"}}</span>
       <input
         type="number"
         name="attackAbilityScalePer"
@@ -59,6 +59,15 @@
         step="1"
         min="1"
         title="{{localize 'anima.ui.mystic.entityPower.scale.per.title'}}"
+      />
+      <span class="scaled-stat-op">{{localize "anima.ui.mystic.entityPower.scale.maxLabel"}}</span>
+      <input
+        type="number"
+        name="attackAbilityScaleMax"
+        value="{{attackAbilityScaleMax}}"
+        step="1"
+        placeholder="{{localize 'anima.ui.mystic.entityPower.scale.max.placeholder'}}"
+        title="{{localize 'anima.ui.mystic.entityPower.scale.max.title'}}"
       />
     </div>
   </div>
@@ -81,7 +90,7 @@
         step="1"
         title="{{localize 'anima.ui.mystic.entityPower.scale.amount.title'}}"
       />
-      <span class="scaled-stat-op">/</span>
+      <span class="scaled-stat-op">{{localize "anima.ui.mystic.entityPower.scale.perLabel"}}</span>
       <input
         type="number"
         name="defenseAbilityScalePer"
@@ -89,6 +98,15 @@
         step="1"
         min="1"
         title="{{localize 'anima.ui.mystic.entityPower.scale.per.title'}}"
+      />
+      <span class="scaled-stat-op">{{localize "anima.ui.mystic.entityPower.scale.maxLabel"}}</span>
+      <input
+        type="number"
+        name="defenseAbilityScaleMax"
+        value="{{defenseAbilityScaleMax}}"
+        step="1"
+        placeholder="{{localize 'anima.ui.mystic.entityPower.scale.max.placeholder'}}"
+        title="{{localize 'anima.ui.mystic.entityPower.scale.max.title'}}"
       />
     </div>
   </div>
@@ -117,7 +135,7 @@
         step="1"
         title="{{localize 'anima.ui.mystic.entityPower.scale.amount.title'}}"
       />
-      <span class="scaled-stat-op">/</span>
+      <span class="scaled-stat-op">{{localize "anima.ui.mystic.entityPower.scale.perLabel"}}</span>
       <input
         type="number"
         name="areaScalePer"
@@ -126,6 +144,15 @@
         min="1"
         title="{{localize 'anima.ui.mystic.entityPower.scale.per.title'}}"
       />
+      <span class="scaled-stat-op">{{localize "anima.ui.mystic.entityPower.scale.maxLabel"}}</span>
+      <input
+        type="number"
+        name="areaScaleMax"
+        value="{{areaScaleMax}}"
+        step="1"
+        placeholder="{{localize 'anima.ui.mystic.entityPower.scale.max.placeholder'}}"
+        title="{{localize 'anima.ui.mystic.entityPower.scale.max.title'}}"
+      />
     </div>
   </div>
   {{else}}
@@ -133,6 +160,7 @@
   <input type="hidden" name="area" value="{{area}}" />
   <input type="hidden" name="areaScaleAmount" value="{{areaScaleAmount}}" />
   <input type="hidden" name="areaScalePer" value="{{areaScalePer}}" />
+  <input type="hidden" name="areaScaleMax" value="{{areaScaleMax}}" />
   {{/if}}
 
   <div class="form-group scaled-stat">
@@ -153,7 +181,7 @@
         step="1"
         title="{{localize 'anima.ui.mystic.entityPower.scale.amount.title'}}"
       />
-      <span class="scaled-stat-op">/</span>
+      <span class="scaled-stat-op">{{localize "anima.ui.mystic.entityPower.scale.perLabel"}}</span>
       <input
         type="number"
         name="damageScalePer"
@@ -161,6 +189,15 @@
         step="1"
         min="1"
         title="{{localize 'anima.ui.mystic.entityPower.scale.per.title'}}"
+      />
+      <span class="scaled-stat-op">{{localize "anima.ui.mystic.entityPower.scale.maxLabel"}}</span>
+      <input
+        type="number"
+        name="damageScaleMax"
+        value="{{damageScaleMax}}"
+        step="1"
+        placeholder="{{localize 'anima.ui.mystic.entityPower.scale.max.placeholder'}}"
+        title="{{localize 'anima.ui.mystic.entityPower.scale.max.title'}}"
       />
     </div>
   </div>
@@ -195,7 +232,7 @@
         step="1"
         title="{{localize 'anima.ui.mystic.entityPower.scale.amount.title'}}"
       />
-      <span class="scaled-stat-op">/</span>
+      <span class="scaled-stat-op">{{localize "anima.ui.mystic.entityPower.scale.perLabel"}}</span>
       <input
         type="number"
         name="reducedArmorScalePer"
@@ -203,6 +240,15 @@
         step="1"
         min="1"
         title="{{localize 'anima.ui.mystic.entityPower.scale.per.title'}}"
+      />
+      <span class="scaled-stat-op">{{localize "anima.ui.mystic.entityPower.scale.maxLabel"}}</span>
+      <input
+        type="number"
+        name="reducedArmorScaleMax"
+        value="{{reducedArmorScaleMax}}"
+        step="1"
+        placeholder="{{localize 'anima.ui.mystic.entityPower.scale.max.placeholder'}}"
+        title="{{localize 'anima.ui.mystic.entityPower.scale.max.title'}}"
       />
     </div>
   </div>
@@ -216,6 +262,7 @@
   <input type="hidden" name="reducedArmor" value="{{reducedArmor}}" />
   <input type="hidden" name="reducedArmorScaleAmount" value="{{reducedArmorScaleAmount}}" />
   <input type="hidden" name="reducedArmorScalePer" value="{{reducedArmorScalePer}}" />
+  <input type="hidden" name="reducedArmorScaleMax" value="{{reducedArmorScaleMax}}" />
   <input type="hidden" name="ignoreArmor" value="{{#if ignoreArmor}}on{{/if}}" />
   {{/if}}
 
@@ -237,7 +284,7 @@
         step="1"
         title="{{localize 'anima.ui.mystic.entityPower.scale.amount.title'}}"
       />
-      <span class="scaled-stat-op">/</span>
+      <span class="scaled-stat-op">{{localize "anima.ui.mystic.entityPower.scale.perLabel"}}</span>
       <input
         type="number"
         name="critBonusScalePer"
@@ -245,6 +292,15 @@
         step="1"
         min="1"
         title="{{localize 'anima.ui.mystic.entityPower.scale.per.title'}}"
+      />
+      <span class="scaled-stat-op">{{localize "anima.ui.mystic.entityPower.scale.maxLabel"}}</span>
+      <input
+        type="number"
+        name="critBonusScaleMax"
+        value="{{critBonusScaleMax}}"
+        step="1"
+        placeholder="{{localize 'anima.ui.mystic.entityPower.scale.max.placeholder'}}"
+        title="{{localize 'anima.ui.mystic.entityPower.scale.max.title'}}"
       />
     </div>
   </div>
@@ -272,7 +328,7 @@
         step="1"
         title="{{localize 'anima.ui.mystic.entityPower.scale.amount.title'}}"
       />
-      <span class="scaled-stat-op">/</span>
+      <span class="scaled-stat-op">{{localize "anima.ui.mystic.entityPower.scale.perLabel"}}</span>
       <input
         type="number"
         name="shieldPointsScalePer"
@@ -281,10 +337,19 @@
         min="1"
         title="{{localize 'anima.ui.mystic.entityPower.scale.per.title'}}"
       />
+      <span class="scaled-stat-op">{{localize "anima.ui.mystic.entityPower.scale.maxLabel"}}</span>
+      <input
+        type="number"
+        name="shieldPointsScaleMax"
+        value="{{shieldPointsScaleMax}}"
+        step="1"
+        placeholder="{{localize 'anima.ui.mystic.entityPower.scale.max.placeholder'}}"
+        title="{{localize 'anima.ui.mystic.entityPower.scale.max.title'}}"
+      />
     </div>
   </div>
 
-  {{> dialog/parts/resistance-check-fields}}
+  {{> dialog/parts/applied-external-effect-fields}}
 
   <div class="form-group">
     <label>{{localize "anima.ui.mystic.entityPower.description.title"}}</label>

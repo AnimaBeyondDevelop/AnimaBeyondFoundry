@@ -8,13 +8,19 @@ import isVersionGreater from '@module/utils/functions/isVersionGreater';
 /** @typedef {import('./migrations/Migration').Migration} Migration */
 
 /* ------------------------- Auto-discovery of migrations -------------------- */
-// Eagerly import every JS module under ./migrations and nested folders
-const migrationModules = {
-  ...import.meta.glob('./migrations/*.js', { eager: true }),
-  ...import.meta.glob('./migrations/**/*.js', { eager: true }),
-  ...import.meta.glob('./**/migrations/*.js', { eager: true }),
-  ...import.meta.glob('./**/migrations/**/*.js', { eager: true })
-};
+// Eagerly import every JS module under ./migrations and nested folders.
+// Tests live next to migrations but must not load in Foundry: vitest reads a
+// worker config that does not exist here, and a throw aborts system init.
+const migrationModules = import.meta.glob(
+  [
+    './migrations/*.js',
+    './migrations/**/*.js',
+    './**/migrations/*.js',
+    './**/migrations/**/*.js',
+    '!**/*.test.js'
+  ],
+  { eager: true }
+);
 
 /** @type {Record<string, Migration>} */
 const MigrationList = (() => {
@@ -342,19 +348,165 @@ async function applyMigration(migration) {
   return false;
 }
 
-/** This is the only function on the script meant to be called from outside the script */
+/**
+ * @param {Migration} a
+ * @param {Migration} b
+ */
+function compareMigrations(a, b) {
+  if (a.version !== b.version) return isVersionGreater(a.version, b.version) ? 1 : -1;
+  return (a.order ?? 0) - (b.order ?? 0);
+}
+
+/**
+ * All registered migrations (for macros / debugging).
+ * @returns {Array<{
+ *   id: string,
+ *   version: string,
+ *   order: number,
+ *   title: string,
+ *   description: string,
+ *   applied: boolean,
+ *   appliedAtSystemVersion: string|null
+ * }>}
+ */
+export function listMigrations() {
+  const applied =
+    game.settings.get(game.animabf.id, ABFSettingsKeys.APPLIED_MIGRATIONS) ?? {};
+
+  return Object.values(MigrationList)
+    .slice()
+    .sort(compareMigrations)
+    .map(m => ({
+      id: m.id,
+      version: m.version,
+      order: m.order ?? 0,
+      title: m.title,
+      description: m.description ?? '',
+      applied: !!applied[m.id],
+      appliedAtSystemVersion: applied[m.id] ?? null
+    }));
+}
+
+/**
+ * Force-run one migration by id (ignores pending filter). GM only.
+ * @param {string} migrationId
+ * @returns {Promise<boolean>}
+ */
+export async function runMigrationById(migrationId) {
+  if (!game.user?.isGM) {
+    ui.notifications?.error(game.i18n.localize('dialogs.migrations.gmOnly'));
+    return false;
+  }
+
+  const migration = MigrationList[migrationId];
+  if (!migration) {
+    ui.notifications?.error(`Unknown migration id: ${migrationId}`);
+    return false;
+  }
+
+  return applyMigration(migration);
+}
+
+/**
+ * Dialog: pick any registered migration and run it. GM only.
+ * @returns {Promise<boolean>}
+ */
+export async function promptSelectAndRunMigration() {
+  if (!game.user?.isGM) {
+    ui.notifications?.error(game.i18n.localize('dialogs.migrations.gmOnly'));
+    return false;
+  }
+
+  const entries = listMigrations();
+  if (!entries.length) {
+    ui.notifications?.warn('No migrations registered.');
+    return false;
+  }
+
+  const escape = s =>
+    String(s ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+
+  const options = entries
+    .map(m => {
+      const mark = m.applied ? '✓' : '·';
+      const label = `${mark} [${m.version}] ${m.title} (${m.id})`;
+      return `<option value="${escape(m.id)}">${escape(label)}</option>`;
+    })
+    .join('');
+
+  const selectedId = await new Promise(resolve => {
+    let settled = false;
+    const finish = value => {
+      if (settled) return;
+      settled = true;
+      resolve(value);
+    };
+
+    new Dialog({
+      title: game.i18n.localize('dialogs.migrations.selectTitle'),
+      content: `
+        <p>${game.i18n.localize('dialogs.migrations.selectHint')}</p>
+        <div class="form-group">
+          <label>${game.i18n.localize('dialogs.migrations.selectLabel')}</label>
+          <select name="migrationId" style="width:100%">${options}</select>
+        </div>
+      `,
+      buttons: {
+        cancel: {
+          icon: '<i class="fas fa-times"></i>',
+          label: game.i18n.localize('Cancel') || 'Cancel',
+          callback: () => finish(null)
+        },
+        run: {
+          icon: '<i class="fas fa-play"></i>',
+          label: game.i18n.localize('dialogs.migrations.run'),
+          callback: html => {
+            const value = html.find('[name="migrationId"]').val();
+            finish(value || null);
+          }
+        }
+      },
+      default: 'run',
+      close: () => finish(null)
+    }).render(true);
+  });
+
+  if (!selectedId) return false;
+
+  const migration = MigrationList[selectedId];
+  if (!migration) {
+    ui.notifications?.error(`Unknown migration id: ${selectedId}`);
+    return false;
+  }
+
+  const confirm = await ABFDialogs.confirm(
+    game.i18n.localize('dialogs.migrations.title'),
+    `${game.i18n.localize('dialogs.migrations.content')}<br><hr><br>` +
+      '<h4>Details of the migration (only English available):</h4>' +
+      `<strong>Id:</strong> ${migration.id}<br>` +
+      `<strong>Title:</strong> ${migration.title}<br>` +
+      `<strong>Version:</strong> ${migration.version}<br>` +
+      `<strong>Description:</strong> ${migration.description}`
+  );
+
+  if (confirm !== 'confirm') return false;
+
+  return applyMigration(migration);
+}
+
+/** Pending migrations only — called automatically on world ready. */
 export async function applyMigrations() {
   if (!game.user.isGM) {
     return;
   }
 
-  const migrations = Object.values(MigrationList).filter(migration =>
-    migrationApplies(migration)
-  );
-  migrations.sort((a, b) => {
-    if (a.version !== b.version) return isVersionGreater(a.version, b.version) ? 1 : -1;
-    return (a.order ?? 0) - (b.order ?? 0);
-  });
+  const migrations = Object.values(MigrationList)
+    .filter(migration => migrationApplies(migration))
+    .sort(compareMigrations);
 
   for (const migration of migrations) {
     const result = await ABFDialogs.confirm(

@@ -18,7 +18,21 @@ import {
   ResistanceSelectionModes,
   ResistanceApplicationModes
 } from './types/common/resistanceCheck.js';
-
+import {
+  EffectResistModes,
+  EffectDifficultySources,
+  EffectDurationModes,
+  EffectLiberationModes,
+  LIBERATION_RESIST_SAME,
+  ResourceEffectKeys,
+  ResourceEffectFailureModes,
+  ResourceEffectTimings,
+  ResourceEffectScaleModes,
+  ScaledStackingModes,
+  FailTierModes,
+  PRIMARY_CHARACTERISTIC_KEYS
+} from './types/common/effectApplicationCheck.js';
+import { TICK_PHASE_DEFAULT, TickPhases } from './effects/tickPhase.js';
 /** @type {Record<string, object>} */
 export const ABFConfig = {};
 
@@ -40,7 +54,8 @@ ABFConfig.iterables = {
     [ResistanceTypes.DISEASE]: 'anima.ui.resistances.disease',
     [ResistanceTypes.POISON]: 'anima.ui.resistances.poison',
     [ResistanceTypes.MAGIC]: 'anima.ui.resistances.magic',
-    [ResistanceTypes.PSYCHIC]: 'anima.ui.resistances.psychic'
+    [ResistanceTypes.PSYCHIC]: 'anima.ui.resistances.psychic',
+    [ResistanceTypes.PRESENCE]: 'anima.ui.resistances.presence'
   },
   resistanceSelectionModes: {
     [ResistanceSelectionModes.HIGHEST]:
@@ -54,6 +69,107 @@ ABFConfig.iterables = {
     [ResistanceApplicationModes.AUTOMATIC]:
       'anima.ui.resistanceCheck.application.automatic.title'
   },
+  effectResistModes: {
+    [EffectResistModes.NONE]:
+      'anima.ui.externalEffect.resist.mode.none.title',
+    [EffectResistModes.CHARACTERISTIC]:
+      'anima.ui.externalEffect.resist.mode.characteristic.title',
+    [EffectResistModes.RESISTANCE]:
+      'anima.ui.externalEffect.resist.mode.resistance.title'
+  },
+  effectDifficultySources: {
+    [EffectDifficultySources.FIXED]:
+      'anima.ui.externalEffect.resist.difficultySource.fixed.title',
+    [EffectDifficultySources.VALUE_PLUS_DIE]:
+      'anima.ui.externalEffect.resist.difficultySource.valuePlusDie.title',
+    [EffectDifficultySources.ATTACKER_ROLL]:
+      'anima.ui.externalEffect.resist.difficultySource.attackerRoll.title'
+  },
+  effectDurationModes: {
+    [EffectDurationModes.FIXED]:
+      'anima.ui.externalEffect.duration.mode.fixed.title',
+    [EffectDurationModes.BY_FAILURE]:
+      'anima.ui.externalEffect.duration.mode.byFailure.title',
+    [EffectDurationModes.INDEFINITE]:
+      'anima.ui.externalEffect.duration.mode.indefinite.title'
+  },
+  effectLiberationModes: {
+    [EffectLiberationModes.NONE]: 'anima.ui.externalEffect.liberation.mode.none.title',
+    [EffectLiberationModes.RESIST]: 'anima.ui.externalEffect.liberation.mode.resist.title',
+    [EffectLiberationModes.MANUAL]: 'anima.ui.externalEffect.liberation.mode.manual.title'
+  },
+  effectLiberationResistModes: {
+    [LIBERATION_RESIST_SAME]: 'anima.ui.externalEffect.resist.mode.same.title',
+    [EffectResistModes.CHARACTERISTIC]:
+      'anima.ui.externalEffect.resist.mode.characteristic.title',
+    [EffectResistModes.RESISTANCE]:
+      'anima.ui.externalEffect.resist.mode.resistance.title'
+  },
+  scaledModifierModes: {
+    add: 'anima.ui.externalEffect.scaledModifier.mode.add',
+    override: 'anima.ui.externalEffect.scaledModifier.mode.override'
+  },
+  scaledStackingModes: {
+    [ScaledStackingModes.STACK]: 'anima.ui.externalEffect.scaledModifier.stacking.stack',
+    [ScaledStackingModes.REPLACE]:
+      'anima.ui.externalEffect.scaledModifier.stacking.replace',
+    [ScaledStackingModes.KEEP_HIGHEST]:
+      'anima.ui.externalEffect.scaledModifier.stacking.keepHighest'
+  },
+  failTierModes: {
+    [FailTierModes.ALL]: 'anima.ui.externalEffect.embeddedEffect.failTierMode.all',
+    [FailTierModes.HIGHEST]: 'anima.ui.externalEffect.embeddedEffect.failTierMode.highest'
+  },
+  resourceEffectKeys: {
+    [ResourceEffectKeys.LIFE_POINTS]:
+      'anima.ui.externalEffect.resourceEffect.resource.lifePoints',
+    [ResourceEffectKeys.ZEON]:
+      'anima.ui.externalEffect.resourceEffect.resource.zeon',
+    [ResourceEffectKeys.FATIGUE]:
+      'anima.ui.externalEffect.resourceEffect.resource.fatigue',
+    [ResourceEffectKeys.KI]: 'anima.ui.externalEffect.resourceEffect.resource.ki',
+    [ResourceEffectKeys.PSYCHIC_POINTS]:
+      'anima.ui.externalEffect.resourceEffect.resource.psychicPoints',
+    [ResourceEffectKeys.CUSTOM]:
+      'anima.ui.externalEffect.resourceEffect.resource.custom'
+  },
+  resourceEffectFailureModes: {
+    [ResourceEffectFailureModes.KEEP]:
+      'anima.ui.externalEffect.resourceEffect.failureMode.keep',
+    [ResourceEffectFailureModes.REROLL]:
+      'anima.ui.externalEffect.resourceEffect.failureMode.reroll'
+  },
+  resourceEffectScaleModes: {
+    [ResourceEffectScaleModes.FIXED]:
+      'anima.ui.externalEffect.resourceEffect.scaleMode.fixed',
+    [ResourceEffectScaleModes.BY_FAILURE]:
+      'anima.ui.externalEffect.resourceEffect.scaleMode.byFailure'
+  },
+  effectTickPhases: {
+    [TICK_PHASE_DEFAULT]: 'anima.ui.externalEffect.tickPhase.default',
+    [TickPhases.ROUND_START]: 'anima.ui.externalEffect.tickPhase.roundStart',
+    [TickPhases.TURN_START]: 'anima.ui.externalEffect.tickPhase.turnStart',
+    [TickPhases.TURN_END]: 'anima.ui.externalEffect.tickPhase.turnEnd',
+    [TickPhases.ROUND_END]: 'anima.ui.externalEffect.tickPhase.roundEnd'
+  },
+  worldTickPhases: {
+    [TickPhases.ROUND_START]: 'anima.ui.externalEffect.tickPhase.roundStart',
+    [TickPhases.TURN_START]: 'anima.ui.externalEffect.tickPhase.turnStart',
+    [TickPhases.TURN_END]: 'anima.ui.externalEffect.tickPhase.turnEnd',
+    [TickPhases.ROUND_END]: 'anima.ui.externalEffect.tickPhase.roundEnd'
+  },
+  resourceEffectTimings: {
+    [ResourceEffectTimings.ONCE]:
+      'anima.ui.externalEffect.resourceEffect.timing.once',
+    [ResourceEffectTimings.EACH_ROUND]:
+      'anima.ui.externalEffect.resourceEffect.timing.eachRound'
+  },
+  primaryCharacteristics: Object.fromEntries(
+    PRIMARY_CHARACTERISTIC_KEYS.map(key => [
+      key,
+      `anima.ui.characteristics.${key}`
+    ])
+  ),
   combat: {
     weapon: {
       sizes: {

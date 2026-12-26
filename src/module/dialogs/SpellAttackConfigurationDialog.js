@@ -4,6 +4,10 @@ import ABFFoundryRoll from '../rolls/ABFFoundryRoll.js';
 import { ABFConfig } from '../ABFConfig';
 import { getSnapshotTargets } from '../actor/utils/getSnapshotTargets.js';
 import { combineMassAttackDamage } from '../actor/utils/applyMassAttackDamage.js';
+import { getChatMassAttackBonus } from '../actor/utils/enrichMassAttackCombatUi.js';
+import { buildOnHitEffects } from '../effects/buildAttackEffectPayload.js';
+import { maybePromptAutomaticExternalEffect } from '../effects/maybePromptAutomaticExternalEffect.js';
+import { postExternalEffectMessage } from '../effects/postExternalEffectMessage.js';
 
 export class SpellAttackConfigurationDialog extends FormApplication {
   constructor(object = {}, options = {}) {
@@ -111,6 +115,7 @@ export class SpellAttackConfigurationDialog extends FormApplication {
       setTimeout(() => this.render(), 0);
 
       const gradeData = spell.system?.grades?.[grade];
+      const effectMeta = { effectName: spell.name, sourceUuid: spell.uuid };
       const baseDamage = Number(gradeData?.damage?.value ?? 0) || 0;
       const bonusDamage = Number(attacker.combat?.damage?.special ?? 0) || 0;
       const finalDamage = combineMassAttackDamage(
@@ -121,6 +126,8 @@ export class SpellAttackConfigurationDialog extends FormApplication {
       );
 
       const mod = Number(attacker.combat?.modifier ?? 0) || 0;
+      const targets = this.modalData.targets ?? [];
+      const massBonus = getChatMassAttackBonus(actor, targets);
 
       const mpBase = Number(
         actor.system?.mystic?.magicProjection?.imbalance?.offensive?.base?.value ?? 0
@@ -136,7 +143,10 @@ export class SpellAttackConfigurationDialog extends FormApplication {
           ? actor.system?.general?.diceSettings?.abilityMasteryDie?.value
           : actor.system?.general?.diceSettings?.abilityDie?.value;
 
-      const roll = new ABFFoundryRoll(`${die} + ${mpFinal} + ${mod}`, actor.system);
+      const roll = new ABFFoundryRoll(
+        `${die} + ${mpFinal} + ${mod} + ${massBonus}`,
+        actor.system
+      );
       await roll.evaluate({ async: true });
 
       const token = attacker.token?.object ?? attacker.token ?? null;
@@ -167,10 +177,23 @@ export class SpellAttackConfigurationDialog extends FormApplication {
         .critDamageBonus(0)
         .attackerId(actor.id)
         .weaponId(spell.id)
-        .targets(this.modalData.targets ?? [])
+        .onHitEffects(buildOnHitEffects(gradeData?.appliedEffect, effectMeta))
+        .targets(targets)
         .build();
 
       await attackData.toChatMessage({ actor, weapon: spell });
+
+      await postExternalEffectMessage({
+        actor,
+        definition: gradeData?.appliedEffect,
+        ...effectMeta
+      });
+
+      await maybePromptAutomaticExternalEffect({
+        definition: gradeData?.appliedEffect,
+        attackerActor: actor,
+        ...effectMeta
+      });
       await this.close();
     } catch (err) {
       console.error(err);

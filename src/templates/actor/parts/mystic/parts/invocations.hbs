@@ -149,6 +149,14 @@
                               inputValue=power.system.difficulty.value
                             }}
                             {{>
+                            "systems/animabf/templates/common/ui/horizontal-titled-input.hbs"
+                              class="duration"
+                              inputType="text"
+                              title=(localize "anima.ui.mystic.entityPower.duration.title")
+                              inputName=(concat "system.dynamic.entityPower." power._id ".system.duration.value")
+                              inputValue=power.system.duration.value
+                            }}
+                            {{>
                             'systems/animabf/templates/common/ui/custom-select-choices.hbs'
                               class="action-type"
                               choices=xRoot.config.iterables.mystic.entityPowerActionTypes
@@ -257,13 +265,13 @@
                                 inputValue=power.system.shieldPoints.value
                               }}
                             {{/if}}
-                            {{#if power.system.hasResistanceCheck}}
+                            {{#if power.system.hasAppliedEffect}}
                               {{>
                               "systems/animabf/templates/common/ui/vertical-titled-input.hbs"
-                                class="resistance-difficulty"
+                                class="applied-effect-difficulty"
                                 title=(localize "anima.ui.resistanceCheck.difficulty.title")
-                                inputName=(concat "system.dynamic.entityPower." power._id ".system.resistance.value")
-                                inputValue=power.system.resistance.value
+                                inputName=(concat "system.dynamic.entityPower." power._id ".system.appliedEffect.resist.difficultyValue")
+                                inputValue=power.system.appliedEffect.resist.difficultyValue
                               }}
                             {{/if}}
                           </div>

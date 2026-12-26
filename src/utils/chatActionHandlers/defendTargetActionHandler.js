@@ -1,6 +1,7 @@
 import { DefenseConfigurationDialog } from '../../module/dialogs/DefenseConfigurationDialog';
 import { ABFAttackData } from '../../module/combat/ABFAttackData';
 import { sendAccumulationZeroDefense } from '../sendAccumulationZeroDefense.js';
+import { sendMassFixedDefense } from '../sendMassFixedDefense.js';
 import {
   usesMassDefenseRules,
   usesResistanceDefenseRules
@@ -79,13 +80,21 @@ async function defendTargetActionHandler(message, _html, dataset) {
     // Use the stored token key when present, so the flag update hits the correct entry
     const storedTokenKey = targetEntry?.tokenUuid ?? '';
 
-    // Damage accumulation and mass-of-enemies defenders skip the regular defense
-    // dialog: no roll, no multi-defense counter increment, armor still applies.
-    if (
-      usesResistanceDefenseRules(defenderToken.actor) ||
-      usesMassDefenseRules(defenderToken.actor)
-    ) {
+    // Damage accumulation: defense 0, no roll, armor still applies.
+    if (usesResistanceDefenseRules(defenderToken.actor)) {
       await sendAccumulationZeroDefense({
+        defenderToken,
+        attackerToken,
+        attackData: atk,
+        messageId,
+        storedTokenKey
+      });
+      return;
+    }
+
+    // Mass-of-enemies: defense = skill final, no roll, armor still applies.
+    if (usesMassDefenseRules(defenderToken.actor)) {
+      await sendMassFixedDefense({
         defenderToken,
         attackerToken,
         attackData: atk,

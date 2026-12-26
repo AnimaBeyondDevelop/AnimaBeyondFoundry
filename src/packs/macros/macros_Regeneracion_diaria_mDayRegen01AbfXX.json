@@ -1,0 +1,31 @@
+{
+  "name": "Regeneración diaria",
+  "type": "script",
+  "command": "(async () => {\n  const fn = game.animabf?.macros?.dailyRegeneration;\n  if (typeof fn !== 'function') {\n    return ui.notifications.error(\n      '[ABF] Macro de regeneración diaria no disponible. ¿System actualizado y world recargado?'\n    );\n  }\n  await fn();\n})();",
+  "img": "icons/magic/life/heart-cross-green.webp",
+  "author": "animabf",
+  "scope": "global",
+  "folder": null,
+  "flags": {
+    "animabf": {
+      "systemMacro": "dailyRegeneration"
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.345",
+    "systemId": "animabf",
+    "systemVersion": "2.2.3",
+    "createdTime": 1774990000000,
+    "modifiedTime": 1774990000000,
+    "lastModifiedBy": "animabf"
+  },
+  "_id": "mDayRegen01AbfXX",
+  "sort": 200000,
+  "ownership": {
+    "default": 3
+  },
+  "_key": "!macros!mDayRegen01AbfXX"
+}

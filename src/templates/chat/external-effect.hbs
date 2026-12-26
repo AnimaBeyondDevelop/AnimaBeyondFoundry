@@ -1,0 +1,32 @@
+{{#> "systems/animabf/templates/common/ui/group.hbs"
+  class="animabf-chat-message attack-data-message external-effect-message"
+}}
+  {{>
+    "systems/animabf/templates/common/ui/group-header.hbs"
+    title=(localize "anima.ui.externalEffect.message.title" name=name)
+  }}
+
+  {{#> "systems/animabf/templates/common/ui/group-body.hbs"}}
+    {{#if output}}
+      <p class="external-effect-output-text">{{output}}</p>
+    {{/if}}
+    <ul class="external-effect-rows" data-requires-permission="owner">
+      <li><strong>{{localize "anima.ui.mystic.entityPower.invoke.margin"}}:</strong> {{margin}}</li>
+      {{#each rows}}
+        <li><strong>{{label}}:</strong> {{value}}</li>
+      {{/each}}
+    </ul>
+
+    <div class="attack-actions-row">
+      {{#if hasResist}}
+        <button type="button" class="chat-action-button" data-action="animabf-resist-external-effect">
+          {{localize "anima.ui.externalEffect.message.resistButton"}}
+        </button>
+      {{/if}}
+      <button type="button" class="chat-action-button" data-action="animabf-accept-external-effect">
+        {{localize "anima.ui.externalEffect.message.acceptButton"}}
+      </button>
+    </div>
+    <p class="hint external-effect-hint">{{localize "anima.ui.externalEffect.message.hint"}}</p>
+  {{/"systems/animabf/templates/common/ui/group-body.hbs"}}
+{{/"systems/animabf/templates/common/ui/group.hbs"}}

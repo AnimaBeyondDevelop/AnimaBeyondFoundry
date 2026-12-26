@@ -10,6 +10,7 @@ import { FormulaEvaluator } from '../../utils/formulaEvaluator.js';
 import { defensesCounterCheck } from '../combat/utils/defensesCounterCheck.js';
 import { computeProjectileDefensePenalty } from '../combat/DefenseStrategies.js';
 import { hasAbilityMastery } from '../combat/utils/computeAbilityMasteryValue.js';
+import { applyOnHitEffectsFromAttack } from '../effects/applyOnHitEffects.js';
 
 const DEFENSE_ABILITY_PATHS = {
   block: 'system.combat.block',
@@ -515,6 +516,12 @@ export class DefenseConfigurationDialog extends FormApplication {
             damageControl: { appliedOnce: false, apps: [] }
           }
         }
+      });
+
+      await applyOnHitEffectsFromAttack({
+        attackData,
+        combatResult,
+        defenderActor: actor
       });
 
       // Update same entry (uuid keys) so rolling becomes done

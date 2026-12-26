@@ -56,7 +56,6 @@ export async function createDefaultWeaponAttack(sheet, e) {
     )
     .critDamageBonus(0)
     //   .maneuvers(["Finta"])
-    //   .onHitEffects(["Aturdido 1 asalto"])
     .attackerId(sheet.actor.id)
     .weaponId(weapon.id)
     .build();

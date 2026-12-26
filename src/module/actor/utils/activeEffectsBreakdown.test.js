@@ -130,3 +130,26 @@ describe('getActiveEffectsBreakdownForAttribute (resolves derivation map)', () =
     expect(res.items).toEqual([]);
   });
 });
+
+describe('formula change values', () => {
+  it('resolves formula values through the actor evaluator', () => {
+    const actor = {
+      ...makeActor({
+        effects: [
+          {
+            id: 'fail', name: 'Maldición', active: true,
+            changes: [
+              { key: ATTACK_PATH, value: '(-5)*max(1,floor(@effects.x/10))', type: 'add' }
+            ]
+          }
+        ]
+      }),
+      _applyDynamicEffectValue: value => (typeof value === 'string' ? -10 : value)
+    };
+
+    const res = getActiveEffectsBreakdownForPath(actor, ATTACK_PATH);
+    expect(res.items[0].value).toBe(-10);
+    expect(res.items[0].isLinear).toBe(true);
+    expect(res.linearTotal).toBe(-10);
+  });
+});

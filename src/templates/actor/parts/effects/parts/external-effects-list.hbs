@@ -4,6 +4,7 @@
   {{>
     "systems/animabf/templates/common/ui/group-header.hbs"
       title=(localize "anima.ui.effects.externalEffectsList.title")
+      addRowButtonData="add-external-effect"
   }}
 
   {{#> "systems/animabf/templates/common/ui/group-body.hbs"
@@ -11,22 +12,23 @@
   }}
 
     <div class="item-list external-effects-list">
-<!--            {{#each effects as |effect|}}-->
-<!--                <div class="item effect effect-row" data-item-id="{{effect.id}}">-->
-
-<!--                    <div class="effect-name">-->
-<!--                        <h4>{{effect.name}}</h4>-->
-<!--                    </div>-->
-
-<!--                    <div class="effect-controls">-->
-<!--                        <input type="checkbox"-->
-<!--                               class="effect-control"-->
-<!--                               data-action="toggle"-->
-<!--                               {{#if effect.system.active}}checked{{/if}} />-->
-<!--                    </div>-->
-
-<!--                </div>-->
-<!--            {{/each}}-->
+      {{#each externalEffects as |effect|}}
+        <div class="item external-effect effect-row" data-item-id="{{effect.id}}">
+          <span class="item-drag-handle" draggable="true" title="{{localize 'anima.ui.common.dragHandle.title'}}"></span>
+          <div class="effect-name">
+            <h4>{{effect.name}}</h4>
+          </div>
+          <div class="effect-controls">
+            <input
+              type="checkbox"
+              class="external-effect-control"
+              data-action="toggle"
+              {{#if effect.system.active}}checked{{/if}}
+              {{#unless @root.canToggleExternalEffect}}disabled title="{{localize 'anima.permissions.toggleExternalEffect.denied'}}"{{/unless}}
+            />
+          </div>
+        </div>
+      {{/each}}
     </div>
 
   {{/"systems/animabf/templates/common/ui/group-body.hbs"}}

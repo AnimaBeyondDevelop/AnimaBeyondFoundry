@@ -18,17 +18,25 @@
  * @returns {object|null}
  */
 export function findEffectLinkedToItem(actor, item) {
-  if (!actor || !item) return null;
+  const all = findEffectsLinkedToItem(actor, item);
+  return all.find(e => e.origin === item.uuid) ?? all[0] ?? null;
+}
+
+/**
+ * Every ActiveEffect linked to the item with the same matching as
+ * {@link findEffectLinkedToItem} (duplicates can exist in worlds created before the
+ * double-creation race was fixed).
+ * @param {object} actor
+ * @param {object} item
+ * @returns {object[]}
+ */
+export function findEffectsLinkedToItem(actor, item) {
+  if (!actor || !item) return [];
   const effects = actor.effects?.contents ?? actor.effects ?? [];
-  if (!effects.length) return null;
-
-  const directMatch = effects.find(e => e.origin === item.uuid);
-  if (directMatch) return directMatch;
-
   const itemId = item._id ?? item.id;
-  if (!itemId) return null;
-  const tailMatch = effects.find(e =>
-    typeof e.origin === 'string' && e.origin.endsWith(`.Item.${itemId}`)
+  return effects.filter(
+    e =>
+      e.origin === item.uuid ||
+      (itemId && typeof e.origin === 'string' && e.origin.endsWith(`.Item.${itemId}`))
   );
-  return tailMatch ?? null;
 }

@@ -1,8 +1,8 @@
-import { ABFItems } from '../../items/ABFItems';
-import { openSimpleInputDialog } from '../../utils/dialogs/openSimpleInputDialog';
+import { createAppliedExternalEffect } from '../common/effectApplicationCheck.js';
 import { NoneWeaponCritic } from '../combat/WeaponItemConfig.js';
 import { ABFItemConfigFactory } from '../ABFItemConfig';
-import { createFixedResistanceCheck } from '../common/resistanceCheck.js';
+import { ABFItems } from '../../items/ABFItems';
+import { openSimpleInputDialog } from '../../utils/dialogs/openSimpleInputDialog';
 
 /**
  * @readonly
@@ -54,7 +54,7 @@ function createInitialPsychicEffect() {
     critBonus: { value: 0 },
     automaticCrit: { value: false },
     affectsInmaterial: { value: false },
-    resistanceEffect: createFixedResistanceCheck(0)
+    appliedEffect: createAppliedExternalEffect({ scalable: false })
   };
 }
 

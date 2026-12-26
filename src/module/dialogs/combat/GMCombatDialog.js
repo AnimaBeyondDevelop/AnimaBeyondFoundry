@@ -5,6 +5,19 @@ import { executeMacro } from '../../utils/functions/executeMacro';
 import ABFFoundryRoll from '../../rolls/ABFFoundryRoll.js';
 import { ABFSupernaturalShieldData } from '../../combat/ABFSupernaturalShieldData';
 import { shieldValueCheck } from '../../combat/utils/shieldValueCheck.js';
+import {
+  EffectApplicationModes,
+  appliedEffectFromResistanceCheck
+} from '../../types/common/effectApplicationCheck.js';
+import { requestExternalEffectApplication } from '../../effects/requestExternalEffectApplication.js';
+import {
+  isOpposedCharacteristicRoll,
+  postExternalEffectResistMessages,
+  resolveExternalEffectResist,
+  askResistModifier
+} from '../../effects/applyExternalEffect.js';
+import { askAttackerResistModifier } from '../../effects/askAttackerResistModifier.js';
+import { hasAppliedEffectContent } from '../../effects/buildAttackEffectPayload.js';
 
 const DEFAULT_SUPERNATURAL_SHIELD_STATE = {
   dobleDamage: false,
@@ -139,25 +152,62 @@ export class GMCombatDialog extends FormApplication {
     });
 
     html.find('.roll-resistance').click(async () => {
-      const { value, type } = this.modalData.attacker.result.values?.resistanceEffect;
-      const resistance =
-        this.defenderActor.system.characteristics.secondaries.resistances[type].base
-          .value;
-      let formula = `1d100 + ${resistance ?? 0} - ${value ?? 0}`;
-      const resistanceRoll = new ABFFoundryRoll(formula, this.defenderActor.system);
-      await resistanceRoll.roll();
-      const { i18n } = game;
-      const flavor = i18n.format('macros.combat.dialog.physicalDefense.resist.title', {
-        target: this.modalData.attacker.token.name
+      const resistanceEffect =
+        this.modalData.attacker.result.values?.resistanceEffect ?? {};
+      const appliedEffect = resistanceEffect.appliedEffect;
+
+      if (appliedEffect && hasAppliedEffectContent(appliedEffect)) {
+        await this._applyOnHitExternalEffect(appliedEffect);
+        this.applyValuesIfBeAble(0);
+        this.close();
+        return;
+      }
+
+      // Resist-only definition (no effect payload): roll the resist and, when it fails,
+      // apply the attack's damage. Legacy `resistanceEffect` data is converted on the fly.
+      const definition =
+        appliedEffect ??
+        appliedEffectFromResistanceCheck({
+          value: resistanceEffect.value,
+          type: resistanceEffect.type,
+          types: resistanceEffect.types,
+          selection: resistanceEffect.selection,
+          application: resistanceEffect.application,
+          allowComposure: resistanceEffect.allowComposure
+        });
+
+      const resistName = game.i18n.format(
+        'macros.combat.dialog.physicalDefense.resist.name',
+        { target: this.modalData.attacker.token.name }
+      );
+      const damagePercentage = this._combatDamagePercentage();
+      let attackerModifier = 0;
+      if (isOpposedCharacteristicRoll(definition?.resist)) {
+        attackerModifier = await askAttackerResistModifier({
+          attackerActor: this.attackerActor,
+          effectName: resistName
+        });
+      }
+      const modifier = await askResistModifier(resistName);
+      const result = await resolveExternalEffectResist({
+        definition,
+        defender: this.defenderActor,
+        attacker: this.attackerActor,
+        margin: this.modalData.calculations?.difference ?? 0,
+        damagePercentage,
+        modifier,
+        attackerModifier
       });
-      resistanceRoll.toMessage({
-        speaker: ChatMessage.getSpeaker({ token: this.modalData.defender.token }),
-        flavor
+      await postExternalEffectResistMessages(result, {
+        actor: this.defenderActor,
+        name: resistName,
+        speaker: ChatMessage.getSpeaker({ token: this.modalData.defender.token })
       });
-      if (resistanceRoll.total < 0 && this.modalData.attacker.result.values.damage > 0) {
+      const resistanceTotal = result.defenderTotal - result.difficulty;
+      if (!result.resisted && this.modalData.attacker.result.values.damage > 0) {
         this.defenderActor.applyDamage(this.modalData.attacker.result.values.damage);
       }
-      this.applyValuesIfBeAble(resistanceRoll.total);
+      this.applyValuesIfBeAble(resistanceTotal);
       this.close();
     });
     html.find('.show-results').click(async () => {
@@ -383,7 +433,11 @@ export class GMCombatDialog extends FormApplication {
       const minimumDamage10 = this.modalData.calculations.difference - atResistance >= 10;
       if (winner === attacker.token) {
         if (minimumDamage10) {
-          if (attacker.result.values?.resistanceEffect.check) {
+          const resistanceEffect = attacker.result.values?.resistanceEffect;
+          const alreadyApplied =
+            resistanceEffect?.appliedEffect &&
+            resistanceEffect.application === EffectApplicationModes.AUTOMATIC;
+          if (resistanceEffect?.check && !alreadyApplied) {
             this.modalData.ui.resistanceRoll = true;
           }
         }
@@ -426,6 +480,58 @@ export class GMCombatDialog extends FormApplication {
     }
 
     this.executeCombatMacro(resistanceRoll);
+
+    const resistanceEffect = this.modalData.attacker.result?.values?.resistanceEffect;
+    const calc = this.modalData.calculations;
+    const atResistance = calc?.atResistance ?? 0;
+    const minimumDamage10 = (calc?.difference ?? 0) - atResistance >= 10;
+    if (
+      resistanceEffect?.applyWithoutResist &&
+      calc?.winner === this.modalData.attacker.token &&
+      minimumDamage10 &&
+      resistanceEffect.appliedEffect
+    ) {
+      await this._applyOnHitExternalEffect(resistanceEffect.appliedEffect);
+    }
+  }
+
+  /**
+   * Damage % equivalent used by the chat combat result (`difference - AT resistance`).
+   * @returns {number}
+   */
+  _combatDamagePercentage() {
+    const calc = this.modalData.calculations;
+    if (!calc) return 0;
+    const difference = Number(calc.difference) || 0;
+    const atResistance = Number(calc.atResistance) || 0;
+    return Math.max(0, difference - atResistance);
+  }
+
+  /**
+   * Apply an `onHit` external effect to the defender (accept / resist flow runs on the
+   * defender's owner). `automatic` effects were already applied when the attack was cast,
+   * so they are skipped here to avoid applying twice.
+   * @param {object} appliedEffect
+   */
+  async _applyOnHitExternalEffect(appliedEffect) {
+    if (appliedEffect?.application === EffectApplicationModes.AUTOMATIC) return;
+
+    const values = this.modalData.attacker.result?.values ?? {};
+    const attackerResult = this.modalData.attacker.result ?? {};
+    await requestExternalEffectApplication({
+      definition: appliedEffect,
+      targets: [this.defenderActor],
+      attackerActor: this.attackerActor,
+      margin: this.modalData.calculations?.difference ?? 0,
+      damagePercentage: this._combatDamagePercentage(),
+      effectName:
+        values.spellName ||
+        values.powerName ||
+        attackerResult.weaponName ||
+        values.weaponName ||
+        this.modalData.attacker.token?.name,
+      sourceUuid: values.effectSourceUuid || undefined
+    });
   }
 
   mysticCastEvaluateIfAble() {

@@ -3,6 +3,7 @@ import { BaseType } from './BaseType.js';
 import { TypeRegistry } from './TypeRegistry.js';
 import { collectEditablePaths } from './collectEditablePaths.js';
 import { Templates } from '../../utils/constants.js';
+import { attachCopyPathMenu, resolveCopyPath } from '../utils/copyDataPath.js';
 
 function normalizeEditorConfig(cfg) {
   return {
@@ -108,6 +109,15 @@ export class GenericBaseTypeEditor extends FormApplication {
 
   activateListeners(html) {
     super.activateListeners(html);
+
+    attachCopyPathMenu(html, {
+      resolve: target =>
+        resolveCopyPath(target, {
+          root: this.actor,
+          signal: 'attribute',
+          pathPrefix: this.path
+        })
+    });
 
     html.find('input[name="calculateBaseFromFormula"]').on('change', ev => {
       const isChecked = ev.currentTarget.checked;

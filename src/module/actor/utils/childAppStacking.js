@@ -27,6 +27,17 @@ export function trackChildApp(parentApp, childApp) {
 }
 
 /**
+ * @param {Application} app
+ * @returns {boolean}
+ */
+function appHasElement(app) {
+  const el = app?.element;
+  if (el instanceof HTMLElement) return true;
+  if (el?.[0] instanceof HTMLElement) return true;
+  return false;
+}
+
+/**
  * Re-raise all tracked children that are still rendered.
  * @param {Application} parentApp
  */
@@ -35,7 +46,7 @@ export function bringChildAppsToTop(parentApp) {
   if (!children?.size) return;
 
   for (const child of children) {
-    if (!child?.rendered) continue;
+    if (!child?.rendered || !appHasElement(child)) continue;
     try {
       child.bringToTop?.();
     } catch (err) {
@@ -54,7 +65,13 @@ export function bringChildAppsToTop(parentApp) {
 export async function renderChildAppAboveParent(parentApp, childApp, force = true) {
   trackChildApp(parentApp, childApp);
   await childApp.render(force);
-  childApp.bringToTop?.();
+  if (appHasElement(childApp)) {
+    try {
+      childApp.bringToTop?.();
+    } catch (err) {
+      console.warn('[ABF] Failed to bring child app to top', childApp, err);
+    }
+  }
   return childApp;
 }
 

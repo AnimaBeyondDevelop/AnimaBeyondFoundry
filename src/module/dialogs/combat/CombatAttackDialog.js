@@ -8,6 +8,9 @@ import { getActiveEffectsBreakdownForPath } from '../../actor/utils/activeEffect
 import { enrichMassAttackCombatUi, applyMassAttackBonusToCombatMod } from '../../actor/utils/enrichMassAttackCombatUi.js';
 import { combineMassAttackDamage } from '../../actor/utils/applyMassAttackDamage.js';
 import { isMassOfEnemies } from '../../actor/utils/massSettings.js';
+import { getBestPsychicEffectKey } from '../../psychic/utils/getBestPsychicEffectKey.js';
+import { maybePromptAutomaticExternalEffect } from '../../effects/maybePromptAutomaticExternalEffect.js';
+import { postExternalEffectMessage } from '../../effects/postExternalEffectMessage.js';
 
 const getInitialData = (attacker, defender, options = {}) => {
   const combatDistance = !!game.settings.get(
@@ -313,6 +316,28 @@ export class CombatAttackDialog extends FormApplication {
     return this.modalData.attacker.token.actor;
   }
 
+  /**
+   * `automatic` effects are applied when the attack is cast, to the dialog's defender;
+   * `onHit` effects travel in `resistanceEffect.appliedEffect` and are applied by the
+   * GM dialog only if the attack lands.
+   */
+  async _applyAutomaticEffect({ definition, effectName, sourceUuid }) {
+    const defenderActor = this.modalData.defender?.token?.actor;
+    await postExternalEffectMessage({
+      actor: this.attackerActor,
+      definition,
+      effectName,
+      sourceUuid
+    });
+    await maybePromptAutomaticExternalEffect({
+      definition,
+      attackerActor: this.attackerActor,
+      effectName,
+      sourceUuid,
+      targets: defenderActor ? [defenderActor] : undefined
+    });
+  }
+
   updatePermissions(allowed) {
     this.modalData.allowed = allowed;
 
@@ -611,6 +636,7 @@ export class CombatAttackDialog extends FormApplication {
         }
 
         const rolled = roll.total - magicProjection.final - (combatModifier ?? 0);
+        const effectSourceUuid = this.attackerActor.items.get(spellUsed)?.uuid ?? spell.uuid;
 
         this.hooks.onAttack({
           type: 'mystic',
@@ -638,8 +664,15 @@ export class CombatAttackDialog extends FormApplication {
             automaticCrit:
               !!automaticCrit ||
               !!spell.system?.grades?.[spellGrade]?.automaticCrit?.value,
+            effectSourceUuid: effectSourceUuid ?? '',
             activeEffectsBreakdown: aeBreakdown
           }
+        });
+
+        await this._applyAutomaticEffect({
+          definition: spellGradeData?.appliedEffect,
+          effectName: spell.name,
+          sourceUuid: effectSourceUuid
         });
 
         this.modalData.attackSent = true;
@@ -758,15 +791,25 @@ export class CombatAttackDialog extends FormApplication {
           }
         }
 
-        const powerUsedEffect = power?.system.effects[psychicPotentialRoll.total].value;
+        // Same lookup as the sheet: highest difficulty <= rolled potential (135 -> 120).
+        const powerEffectKey = getBestPsychicEffectKey(
+          power?.system?.effects,
+          psychicPotentialRoll.total
+        );
+        const powerEffectEntry = powerEffectKey
+          ? power.system.effects[powerEffectKey]
+          : undefined;
+        const powerUsedEffect = powerEffectEntry?.value;
         const finalDamage = combineMassAttackDamage(
           this.attackerActor,
           damageCheck(powerUsedEffect),
           damage.special,
           { supernatural: true }
         );
-        const resistanceEffect = resistanceEffectCheck(powerUsedEffect);
+        const resistanceEffect = resistanceEffectCheck(powerEffectEntry ?? powerUsedEffect);
         const visibleCheck = power?.system.visible;
+        const effectSourceUuid =
+          this.attackerActor.items.get(powerUsed)?.uuid ?? power?.uuid;
 
         const rolled =
           psychicProjectionRoll.total - psychicProjection - (combatModifier ?? 0);
@@ -783,10 +826,7 @@ export class CombatAttackDialog extends FormApplication {
             damage: finalDamage,
             reducedArmorFinal:
               Number(reducedArmor?.final ?? 0) +
-              Number(
-                power?.system?.effects?.[psychicPotentialRoll.total]?.reducedArmor
-                  ?.value ?? 0
-              ),
+              Number(powerEffectEntry?.reducedArmor?.value ?? 0),
             roll: psychicFatigue ? 0 : rolled,
             total: psychicFatigue ? 0 : psychicProjectionRoll.total,
             fumble: psychicFatigue ? false : psychicProjectionRoll.fumbled,
@@ -798,16 +838,18 @@ export class CombatAttackDialog extends FormApplication {
             attackerCombatMod,
             critBonus:
               Number(critDamageBonus?.final ?? 0) +
-              Number(
-                power?.system?.effects?.[psychicPotentialRoll.total]?.critBonus?.value ?? 0
-              ),
+              Number(powerEffectEntry?.critBonus?.value ?? 0),
             critDamageBonus: 0,
-            automaticCrit:
-              !!automaticCrit ||
-              !!power?.system?.effects?.[psychicPotentialRoll.total]?.automaticCrit
-                ?.value,
+            automaticCrit: !!automaticCrit || !!powerEffectEntry?.automaticCrit?.value,
+            effectSourceUuid: effectSourceUuid ?? '',
             activeEffectsBreakdown: aeBreakdown
           }
+        });
+
+        await this._applyAutomaticEffect({
+          definition: powerEffectEntry?.appliedEffect,
+          effectName: power.name,
+          sourceUuid: effectSourceUuid
         });
 
         this.modalData.attackSent = true;

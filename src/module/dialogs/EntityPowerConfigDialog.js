@@ -4,13 +4,19 @@ import { ABFItems } from '../items/ABFItems.js';
 import {
   DEFAULT_ENTITY_POWER_SCALE_PER,
   ENTITY_POWER_SCALABLE_STATS,
-  ensureScalableStat
+  ensureScalableStat,
+  readScaleMax
 } from '../types/mystic/entityPowerScale.js';
 import { EntityPowerActionTypes } from '../types/mystic/EntityPowerItemConfig.js';
 import {
-  resistanceCheckFromFormData,
-  resistanceCheckToFormFields
-} from '../types/common/resistanceCheck.js';
+  appliedEffectDialogData,
+  ensureAppliedExternalEffect
+} from '../types/common/effectApplicationCheck.js';
+import {
+  activateAppliedExternalEffectListeners,
+  readAppliedEffectFromForm
+} from './utils/appliedExternalEffectUi.js';
+import { attachCopyPathMenu, resolveCopyPath } from '../actor/utils/copyDataPath.js';
 
 /**
  * Editor dialog for an entity power Item document.
@@ -25,6 +31,10 @@ export class EntityPowerConfigDialog extends FormApplication {
     this.actor = actor ?? item?.actor ?? null;
     this.entityPowerId = entityPowerId ?? item?.id;
     this._item = item ?? null;
+    const power = this._getPowerItem();
+    this.appliedEffect = ensureAppliedExternalEffect(power?.system?.appliedEffect, {
+      scalable: true
+    });
   }
 
   static get defaultOptions() {
@@ -32,7 +42,7 @@ export class EntityPowerConfigDialog extends FormApplication {
       id: 'abf-entity-power-config',
       classes: ['animabf-dialog', 'entity-power-config-dialog'],
       template: Templates.Dialog.EntityPowerConfigDialog,
-      width: 540,
+      width: 700,
       closeOnSubmit: true,
       submitOnChange: false,
       resizable: true
@@ -65,7 +75,8 @@ export class EntityPowerConfigDialog extends FormApplication {
     return {
       [key]: value,
       [`${key}ScaleAmount`]: scale.amount,
-      [`${key}ScalePer`]: scale.per
+      [`${key}ScalePer`]: scale.per,
+      [`${key}ScaleMax`]: scale.max
     };
   }
 
@@ -98,29 +109,24 @@ export class EntityPowerConfigDialog extends FormApplication {
       duration: system.duration?.value ?? '',
       appearance: system.appearance?.value ?? '',
       ...scalable,
-      resistanceFieldPrefix: 'resistance',
-      resistanceScalable: true,
-      resistanceTypeOptions: ABFConfig.iterables?.resistances ?? {},
-      resistanceSelectionModes: ABFConfig.iterables?.resistanceSelectionModes ?? {},
-      resistanceApplicationModes: ABFConfig.iterables?.resistanceApplicationModes ?? {},
-      ...resistanceCheckToFormFields(system.resistance, {
-        prefix: 'resistance',
-        scalable: true
-      })
+      ...appliedEffectDialogData(this.appliedEffect, ABFConfig, { scalable: true })
     };
   }
 
   activateListeners(html) {
     super.activateListeners(html);
+    attachCopyPathMenu(html, {
+      resolve: target =>
+        resolveCopyPath(target, { root: this._getPowerItem(), signal: 'class' })
+    });
     html.find('input[name="isArea"]').on('change', event => {
       html.find('.area-field').toggle(!!event.currentTarget.checked);
     });
 
-    const syncResistanceSelectionVisibility = () => {
-      const checked = html.find('.resistance-type-checkbox:checked').length;
-      html.find('.resistance-selection-field').toggle(checked > 1);
-    };
-    html.find('.resistance-type-checkbox').on('change', syncResistanceSelectionVisibility);
+    activateAppliedExternalEffectListeners(html, this, {
+      scalable: true,
+      onAppliedEffectChanged: () => this.render(false)
+    });
   }
 
   /**
@@ -133,7 +139,8 @@ export class EntityPowerConfigDialog extends FormApplication {
       value: Number(formData[key] ?? 0) || 0,
       scale: {
         amount: Number(formData[`${key}ScaleAmount`] ?? 0) || 0,
-        per: perRaw > 0 ? perRaw : DEFAULT_ENTITY_POWER_SCALE_PER
+        per: perRaw > 0 ? perRaw : DEFAULT_ENTITY_POWER_SCALE_PER,
+        max: readScaleMax(formData[`${key}ScaleMax`])
       }
     };
   }
@@ -143,6 +150,10 @@ export class EntityPowerConfigDialog extends FormApplication {
     if (!power || typeof power.update !== 'function') return;
 
     const isArea = formData.isArea === 'on' || formData.isArea === true;
+    const appliedEffect = readAppliedEffectFromForm(formData, this, {
+      scalable: true
+    });
+    this.appliedEffect = appliedEffect;
 
     /** @type {Record<string, object>} */
     const scalableSystem = {};
@@ -171,10 +182,7 @@ export class EntityPowerConfigDialog extends FormApplication {
         description: { value: String(formData.description ?? '') },
         duration: { value: String(formData.duration ?? '') },
         appearance: { value: String(formData.appearance ?? '') },
-        resistance: resistanceCheckFromFormData(formData, {
-          prefix: 'resistance',
-          scalable: true
-        }),
+        appliedEffect,
         ...scalableSystem
       }
     });

@@ -3,25 +3,13 @@ import { ABFAttackData } from '../../../combat/ABFAttackData.js';
 import { openModDialog } from '../../../utils/dialogs/openSimpleInputDialog.js';
 import { getSnapshotTargets } from '../getSnapshotTargets.js';
 import { combineMassAttackDamage } from '../applyMassAttackDamage.js';
+import { getChatMassAttackBonus } from '../enrichMassAttackCombatUi.js';
 import { castPsychicDefenseShield } from '../../../psychic/utils/psychicDefenseShield.js';
-
-function _getBestEffectKey(effects, rolledValue) {
-  if (!effects) return null;
-
-  const keys = Object.keys(effects)
-    .map(k => Number(k))
-    .filter(n => Number.isFinite(n))
-    .sort((a, b) => a - b);
-
-  if (keys.length === 0) return null;
-
-  let best = keys[0];
-  for (const k of keys) {
-    if (k <= rolledValue) best = k;
-    else break;
-  }
-  return String(best);
-}
+import { maybePromptAutomaticExternalEffect } from '../../../effects/maybePromptAutomaticExternalEffect.js';
+import { postExternalEffectMessage } from '../../../effects/postExternalEffectMessage.js';
+import { getBestPsychicEffectKey } from '../../../psychic/utils/getBestPsychicEffectKey.js';
+import { buildOnHitEffects } from '../../../effects/buildAttackEffectPayload.js';
+import { buildPsychicPotentialFormula } from '../../../psychic/utils/buildPsychicPotentialFormula.js';
 
 function _parseFatigueFromText(text) {
   const m = (text ?? '').match(/Fatiga\s*(\d+)/i);
@@ -49,7 +37,7 @@ function _getPowerCastContext(sheet, powerId) {
 
 function _resolveEffectFromPotential(power, potential) {
   const effects = power.system?.effects ?? {};
-  const difficultyKey = _getBestEffectKey(effects, potential);
+  const difficultyKey = getBestPsychicEffectKey(effects, potential);
   const effectData = difficultyKey ? effects?.[difficultyKey] : null;
 
   return {
@@ -74,10 +62,9 @@ function _resolveEffectFromDifficulty(power, difficultyKey) {
 }
 
 async function _rollPsychicPotential(actor, power) {
-  const baseFinal = Number(actor.system?.psychic?.psychicPotential?.final?.value ?? 0);
   const mentalPatternImbalance = false; // TO-DO: add mentalPatterns logic
   const mod = Number(await openModDialog({ title: 'Modificador de Potencial' })) || 0;
-  const roll = new ABFFoundryRoll(`1d100PsychicRoll + ${baseFinal} + ${mod}`, {
+  const roll = new ABFFoundryRoll(buildPsychicPotentialFormula({ actor, power, mod }), {
     ...actor.system,
     power,
     mentalPatternImbalance
@@ -130,6 +117,7 @@ async function _sendPsychicAttackToChat({
   targets
 }) {
   const mod = Number(await openModDialog({ title: 'Modificador de Proyección' })) || 0;
+  const massBonus = getChatMassAttackBonus(actor, targets);
 
   const offensiveProjection =
     actor.system?.psychic?.psychicProjection?.imbalance?.offensive;
@@ -137,7 +125,7 @@ async function _sendPsychicAttackToChat({
   const die = hasMastery ? '1d100xamastery' : '1d100xa';
 
   const roll = new ABFFoundryRoll(
-    `${die} + ${offensiveProjection.final.value} + ${mod}`,
+    `${die} + ${offensiveProjection.final.value} + ${mod} + ${massBonus}`,
     actor.system
   );
   await roll.evaluate({ async: true });
@@ -170,6 +158,12 @@ async function _sendPsychicAttackToChat({
     .critDamageBonus(0)
     .attackerId(actor.id)
     .weaponId(power.id)
+    .onHitEffects(
+      buildOnHitEffects(effectData?.appliedEffect, {
+        effectName: power.name,
+        sourceUuid: power.uuid
+      })
+    )
     .targets(targets ?? [])
     .build()
     .toChatMessage({ actor, weapon: power });
@@ -187,6 +181,15 @@ function _getFatigueResult(effectData, effectText) {
   const structuredFatigue = Number(effectData?.fatigue?.value ?? 0) || 0;
   const parsedFatigue = _parseFatigueFromText(effectText);
   return Math.max(structuredFatigue, parsedFatigue);
+}
+
+function _postEffectMessage(actor, power, effectData) {
+  return postExternalEffectMessage({
+    actor,
+    definition: effectData?.appliedEffect,
+    effectName: power.name,
+    sourceUuid: power.uuid
+  });
 }
 
 /**
@@ -221,6 +224,15 @@ async function _castPsychicPowerAtPotential({
       effectText,
       roll: null
     });
+    await _postEffectMessage(actor, power, effectData);
+    // A defense has no hit roll, so its effect is applied on cast whatever its mode.
+    await maybePromptAutomaticExternalEffect({
+      definition: effectData?.appliedEffect,
+      attackerActor: actor,
+      effectName: power.name,
+      sourceUuid: power.uuid,
+      ignoreMode: true
+    });
     return;
   }
 
@@ -236,10 +248,27 @@ async function _castPsychicPowerAtPotential({
       baseDamage,
       targets: snapshotTargets
     });
+
+    await _postEffectMessage(actor, power, effectData);
+    await maybePromptAutomaticExternalEffect({
+      definition: effectData?.appliedEffect,
+      attackerActor: actor,
+      effectName: power.name,
+      sourceUuid: power.uuid
+    });
     return;
   }
 
   await _sendPowerToChat({ actor, token, power, difficultyKey, effectText, roll });
+
+  await _postEffectMessage(actor, power, effectData);
+  await maybePromptAutomaticExternalEffect({
+    definition: effectData?.appliedEffect,
+    attackerActor: actor,
+    effectName: power.name,
+    sourceUuid: power.uuid,
+    ignoreMode: combatType !== 'attack'
+  });
 }
 
 /**

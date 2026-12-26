@@ -1,6 +1,11 @@
 import { Templates } from '../utils/constants.js';
+import {
+  ALL_ACTIONS_PENALTY_KEYS,
+  previewAllActionsBreakdown
+} from './utils/allActionsBreakdownPreview.js';
+import { attachCopyPathMenu, resolveCopyPath } from '../actor/utils/copyDataPath.js';
 
-const PENALTY_KEYS = ['fatigue', 'pain', 'physicalDeficiency', 'supernatural'];
+const PENALTY_KEYS = ALL_ACTIONS_PENALTY_KEYS;
 
 /**
  * @param {object | undefined} node
@@ -57,7 +62,8 @@ export class AllActionsBreakdownDialog extends FormApplication {
         fatigue: readPenalty(penalties.fatigue),
         pain: readPenalty(penalties.pain),
         physicalDeficiency: readPenalty(penalties.physicalDeficiency),
-        supernatural: readPenalty(penalties.supernatural)
+        supernatural: readPenalty(penalties.supernatural),
+        others: readPenalty(penalties.others)
       },
       withstandPainMitigation: Number(penalties.withstandPainMitigation?.value ?? 0) || 0,
       bonus: {
@@ -68,6 +74,56 @@ export class AllActionsBreakdownDialog extends FormApplication {
       allActionsBase: Number(allActions.base?.value ?? 0) || 0,
       allActionsFinal: Number(allActions.final?.value ?? 0) || 0
     };
+  }
+
+  /**
+   * Refresh displayed results from the current inputs. Saving still applies them.
+   * @param {JQuery} html
+   */
+  _refreshPreview(html) {
+    /** @type {Record<string, { base: unknown, special: unknown, multiplier: unknown }>} */
+    const penalties = {};
+    for (const key of PENALTY_KEYS) {
+      const row = html.find(`.penalty-formula[data-penalty="${key}"]`);
+      penalties[key] = {
+        base: row.find('.penalty-base').val(),
+        special: row.find('.penalty-special').val(),
+        multiplier: row.find('.penalty-multiplier').val()
+      };
+    }
+
+    const preview = previewAllActionsBreakdown({
+      penalties,
+      mitigation: html.find('[name="withstandPainMitigation"]').val(),
+      bonus: {
+        base: html.find('.bonus-base').val(),
+        special: html.find('[name="bonusSpecial"]').val()
+      }
+    });
+
+    for (const key of PENALTY_KEYS) {
+      html
+        .find(`.penalty-formula[data-penalty="${key}"] .penalty-final`)
+        .val(preview.finals[key]);
+    }
+    html.find('.bonus-final').val(preview.bonusFinal);
+    html.find('.penalties-total').val(preview.penaltiesTotal);
+    html.find('.actions-total').val(preview.actions);
+  }
+
+  activateListeners(html) {
+    super.activateListeners(html);
+    attachCopyPathMenu(html, {
+      resolve: target =>
+        resolveCopyPath(target, { root: this.actor, signal: 'attribute' })
+    });
+    const refresh = () => this._refreshPreview(html);
+    html
+      .find(
+        '.penalty-special, .penalty-multiplier, [name="withstandPainMitigation"], [name="bonusSpecial"]'
+      )
+      .on('input', refresh);
+    refresh();
   }
 
   async _updateObject(_event, formData) {

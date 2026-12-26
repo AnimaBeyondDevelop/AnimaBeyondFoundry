@@ -90,7 +90,7 @@
         {{#if this.disableTertiaryInput}}disabled{{/if}}
         name='{{this.tertiaryInputName}}'
         type='{{#if this.tertiaryInputType}}{{this.tertiaryInputType}}{{else}}number{{/if}}'
-        class='input tertiary-input' {{#if this.disableTertiaryInput}}disabled{{/if}}
+        class='input tertiary-input {{#if this.disableTertiaryInput}}disabled{{/if}}'
         value='{{this.tertiaryInputValue}}'
       />
     {{/if}}

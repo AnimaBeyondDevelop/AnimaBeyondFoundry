@@ -1,5 +1,6 @@
 import { DefenseConfigurationDialog } from '../../module/dialogs/DefenseConfigurationDialog';
 import { sendAccumulationZeroDefense } from '../sendAccumulationZeroDefense.js';
+import { sendMassFixedDefense } from '../sendMassFixedDefense.js';
 import {
   usesMassDefenseRules,
   usesResistanceDefenseRules
@@ -63,13 +64,20 @@ export default async function defendActionHandler(message, _html, dataset) {
         canvas.tokens.placeables.find(t => t.actor?.id === attackData.attackerId) ?? null;
     }
 
-    // Damage accumulation and mass-of-enemies defenders skip the regular defense
-    // dialog: no roll, no multi-defense counter increment, armor still applies.
-    if (
-      usesResistanceDefenseRules(defenderToken.actor) ||
-      usesMassDefenseRules(defenderToken.actor)
-    ) {
+    // Damage accumulation: defense 0, no roll, armor still applies.
+    if (usesResistanceDefenseRules(defenderToken.actor)) {
       await sendAccumulationZeroDefense({
+        defenderToken,
+        attackerToken,
+        attackData,
+        messageId: msg.id
+      });
+      return;
+    }
+
+    // Mass-of-enemies: defense = skill final, no roll, armor still applies.
+    if (usesMassDefenseRules(defenderToken.actor)) {
+      await sendMassFixedDefense({
         defenderToken,
         attackerToken,
         attackData,

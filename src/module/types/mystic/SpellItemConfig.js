@@ -1,14 +1,14 @@
-import { ABFItems } from '../../items/ABFItems';
-import { openSimpleInputDialog } from '../../utils/dialogs/openSimpleInputDialog';
+import { createAppliedExternalEffect } from '../common/effectApplicationCheck.js';
 import { NoneWeaponCritic } from '../combat/WeaponItemConfig.js';
 import { ABFItemConfigFactory } from '../ABFItemConfig';
-import { createFixedResistanceCheck } from '../common/resistanceCheck.js';
+import { ABFItems } from '../../items/ABFItems';
+import { openSimpleInputDialog } from '../../utils/dialogs/openSimpleInputDialog';
 
 /**
  * An object that contains information about the zeon points, whether the spell can be cast (prepared or innate), if and how the spell has been casted, and whether the casting rules should be overridden.
  * @typedef {object} SpellCasting
  * @property {{ accumulated: number, cost: number }} zeon - An object with properties `accumulated` (chacater accumulated zeon) and `cost` (zeon spell cost).
- * @property {{ prepared: boolean, innate: boolean }} canCast - An object that indicates whether the spell can be cast, either as a prepared spell or an innate spell.
+ * @property {{ prepared: boolean, innate: boolean }} canCast - An object that indicates whether the spell can be cast, either as a prepared spell or as an innate spell.
  * @property {{ prepared: boolean, innate: boolean }} casted - An object that indicates whether the spell has been casted before, either as a prepared spell or an innate spell.
  * @property {boolean} override - A flag that indicates whether to override the normal casting rules and allow the spell to be casted regardless of zeon points or previous casting.
  */
@@ -56,7 +56,7 @@ function createInitialSpellGrade(gradeNameKey) {
     reducedArmor: { value: 0 },
     critBonus: { value: 0 },
     automaticCrit: { value: false },
-    resistanceEffect: createFixedResistanceCheck(0)
+    appliedEffect: createAppliedExternalEffect({ scalable: false })
   };
 }
 
